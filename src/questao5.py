@@ -118,4 +118,25 @@ print(f"kappa (com z-score)      : {kappa_norm:.4f}")
 print(f"loss final (sem zscore)  : {history[-1]:.6f}")
 print(f"loss final (com z-score) : {history_norm[-1]:.6f}")
 
-plot_history(history, history_norm, "loss", "loss (zscore)", "Trajetória função de perda")
+
+####################################################################
+# PARTE D
+
+λ = 0.1
+
+
+# Lipschitz NÃO TO ACHANDO COMO CALCULAR ESSE
+L = 1
+
+# 𝛼∗ = 1 / 𝐿
+lr_log = 1.0 / L
+
+w_log = np.zeros(X_design_norm.shape[1], dtype=np.float64)
+history_log = []
+
+for step in range(2000):
+    history_log.append(loss_logistic(w_log, X_design_norm, c_labels, λ))
+    grad_log = grad_logistic(w_log, X_design_norm, c_labels, λ)
+    w_log -= lr_log * grad_log
+
+print("\nQuestão 5 (Parte D)")
