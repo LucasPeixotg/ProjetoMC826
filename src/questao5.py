@@ -118,14 +118,21 @@ print(f"kappa (com z-score)      : {kappa_norm:.4f}")
 print(f"loss final (sem zscore)  : {history[-1]:.6f}")
 print(f"loss final (com z-score) : {history_norm[-1]:.6f}")
 
+plot_history(
+    history_1=history,
+    history_2=history_norm,
+    label_1="Sem z-score",
+    label_2="Com z-score",
+    title="Comparação com e sem normalização",
+    save_path="questao5_partec.png"
+)
 
 ####################################################################
 # PARTE D
 
 λ = 0.1
 
-
-# Lipschitz NÃO TO ACHANDO COMO CALCULAR ESSE
+# Lipschitz NÃO TO ACHANDO COMO CALCULAR ISSO
 L = 1
 
 # 𝛼∗ = 1 / 𝐿
