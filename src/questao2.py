@@ -12,6 +12,7 @@ X_data = np.array([
 ], dtype=np.float64)
 
 y_prices = np.array([2.5, 3.8, 4.2, 1.9, 4.5, 1.2], dtype=np.float64)
+x_novo = np.array([6.0, 20.0], dtype=np.float64)
 
 
 ####################################################################
@@ -67,3 +68,17 @@ print(f"Projeção y_hat    : {y_hat}")
 print(f"Resíduo e_hat     : {e_hat}")
 print(f"X^T e_hat         : {Xte}")
 print(f"||X^T e_hat||_inf : {erro_ortogonalidade:.3e}")
+
+# Previsão linear e regressão k-NN com as distâncias L2 da questão 1.
+x_novo_design = np.r_[1.0, x_novo]
+preco_ols = x_novo_design @ w_solve
+
+distancias_l2 = np.linalg.norm(X_data - x_novo, axis=1)
+vizinhos_k3 = np.argsort(distancias_l2)[:3]
+preco_knn = np.mean(y_prices[vizinhos_k3])
+
+print(f"\nImóvel consultado: {x_novo}")
+print(f"Vizinhos (k=3)   : {vizinhos_k3 + 1}")
+print("Previsões em centenas de milhares de reais")
+print(f"OLS              : {preco_ols:.6f}")
+print(f"k-NN (k=3)       : {preco_knn:.6f}")
