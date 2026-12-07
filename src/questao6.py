@@ -66,3 +66,77 @@ for tamanho_lote in (1, 2, 6):
         f"{tamanho_lote:4d} | {perdas_finais.mean():17.6f} | "
         f"{perdas_finais.std(ddof=1):22.6f} | {distancias.mean():22.6f}"
     )
+
+
+####################################################################
+# PARTE E.2: métodos na quadrática mal condicionada
+
+def registrar_trajetoria(w_inicial, atualizar, tolerancia, limite=10_000):
+    w = w_inicial.copy()
+    pontos = [w]
+    for t in range(1, limite + 1):
+        w = atualizar(w, t)
+        pontos.append(w)
+        if np.linalg.norm(w) < tolerancia:
+            return np.array(pontos)
+    raise RuntimeError(f"Não atingiu a tolerância em {limite} iterações.")
+
+
+def passo_momento(H, alpha, beta, antecipar):
+    v = np.zeros(H.shape[0])
+
+    def atualizar(w, _):
+        nonlocal v
+        ponto = w - beta * v if antecipar else w
+        v = beta * v + alpha * (H @ ponto)
+        return w - v
+
+    return atualizar
+
+
+def passo_adam(H, alpha, beta_1, beta_2, epsilon):
+    m = np.zeros(H.shape[0])
+    v = np.zeros(H.shape[0])
+
+    def atualizar(w, t):
+        nonlocal m, v
+        g = H @ w
+        m = beta_1 * m + (1 - beta_1) * g
+        v = beta_2 * v + (1 - beta_2) * g**2
+        m_corrigido = m / (1 - beta_1**t)
+        v_corrigido = v / (1 - beta_2**t)
+        return w - alpha * m_corrigido / (np.sqrt(v_corrigido) + epsilon)
+
+    return atualizar
+
+
+H_quadratica = np.diag([100.0, 1.0])
+w_inicial = np.array([10.0, 10.0])
+tolerancia = 1e-6
+autovalores = np.linalg.eigvalsh(H_quadratica)
+alpha_gd = 2 / (autovalores[-1] + autovalores[0])
+
+
+def passo_gd(w, _):
+    return w - alpha_gd * (H_quadratica @ w)
+
+
+metodos = {
+    "GD": passo_gd,
+    "Polyak": passo_momento(H_quadratica, 0.01, 0.9, antecipar=False),
+    "Nesterov": passo_momento(H_quadratica, 0.01, 0.9, antecipar=True),
+    "Adam": passo_adam(H_quadratica, 0.1, 0.9, 0.999, 1e-8),
+}
+trajetorias_quadratica = {}
+
+print("\nQuestão 6 (Parte E.2)")
+print(f"Tolerância: ||w||_2 < {tolerancia:g}")
+print("Método   | Iterações | Norma final | Trocas de sinal (w1, w2)")
+for nome, metodo in metodos.items():
+    pontos = registrar_trajetoria(w_inicial, metodo, tolerancia)
+    trajetorias_quadratica[nome] = pontos
+    trocas = np.count_nonzero(pontos[1:] * pontos[:-1] < 0, axis=0)
+    print(
+        f"{nome:8s} | {len(pontos) - 1:9d} | "
+        f"{np.linalg.norm(pontos[-1]):11.3e} | {tuple(map(int, trocas))}"
+    )
