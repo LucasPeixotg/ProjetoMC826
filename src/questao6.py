@@ -140,3 +140,19 @@ for nome, metodo in metodos.items():
         f"{nome:8s} | {len(pontos) - 1:9d} | "
         f"{np.linalg.norm(pontos[-1]):11.3e} | {tuple(map(int, trocas))}"
     )
+
+
+####################################################################
+# PARTE E.3: Newton exato
+
+def passo_newton(w, _):
+    return w - np.linalg.solve(H_quadratica, H_quadratica @ w)
+
+
+trajetoria_newton = registrar_trajetoria(w_inicial, passo_newton, tolerancia)
+trajetorias_quadratica["Newton"] = trajetoria_newton
+
+print("\nQuestão 6 (Parte E.3)")
+for nome in ("Adam", "Newton"):
+    pontos = trajetorias_quadratica[nome]
+    print(f"{nome:6s}: {len(pontos) - 1} iterações, w final = {pontos[-1]}")
