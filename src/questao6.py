@@ -135,7 +135,10 @@ print("Método   | Iterações | Norma final | Trocas de sinal (w1, w2)")
 for nome, metodo in metodos.items():
     pontos = registrar_trajetoria(w_inicial, metodo, tolerancia)
     trajetorias_quadratica[nome] = pontos
-    trocas = np.count_nonzero(pontos[1:] * pontos[:-1] < 0, axis=0)
+    trocas = []
+    for coordenada in pontos.T:
+        sinais = np.sign(coordenada[coordenada != 0])
+        trocas.append(np.count_nonzero(sinais[1:] != sinais[:-1]))
     print(
         f"{nome:8s} | {len(pontos) - 1:9d} | "
         f"{np.linalg.norm(pontos[-1]):11.3e} | {tuple(map(int, trocas))}"
