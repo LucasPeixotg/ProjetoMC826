@@ -64,3 +64,56 @@ print(f"beta_ols        : {beta_ols}")
 print(f"L(beta_ols)     : {perda(beta_ols):.6f}")
 np.testing.assert_allclose(B_mat @ n, 0, atol=1e-12, rtol=0)
 np.testing.assert_allclose(gradiente(beta_ols), 0, atol=1e-12, rtol=0)
+
+
+####################################################################
+# PARTE D: regularização Ridge
+
+lambda_reg = 1.0
+gram_ridge = gram + lambda_reg * np.eye(B_mat.shape[1])
+hessiana_ridge = 2 * gram_ridge
+autovalores_ridge = np.linalg.eigvalsh(hessiana_ridge)
+beta_ridge = np.linalg.solve(gram_ridge, B_mat.T @ y_B)
+
+print("\nQuestão 4 (Parte D)")
+print(f"Autovalores com Ridge (lambda={lambda_reg:g}): {autovalores_ridge}")
+print(f"beta_ridge: {beta_ridge}")
+np.testing.assert_allclose(autovalores_ridge, autovalores + 2 * lambda_reg, atol=1e-12, rtol=0)
+np.testing.assert_allclose(
+    gradiente(beta_ridge) + 2 * lambda_reg * beta_ridge, 0, atol=1e-12, rtol=0
+)
+
+
+####################################################################
+# PARTE E: diferenças finitas e perdas ao longo do núcleo
+
+h = 1e-5
+passos = h * np.eye(B_mat.shape[1])
+gradiente_numerico = np.array([
+    (perda(beta_0 + passo) - perda(beta_0 - passo)) / (2 * h)
+    for passo in passos
+])
+erro_gradiente = np.max(np.abs(gradiente_numerico - gradiente_0))
+np.testing.assert_allclose(gradiente_numerico, gradiente_0, atol=1e-8, rtol=0)
+
+
+def perda_ridge(beta):
+    return perda(beta) + lambda_reg * (beta @ beta)
+
+
+valores_t = np.linspace(-2, 2, 9)
+perdas_ols = np.array([perda(beta_ols + t * n) for t in valores_t])
+perdas_ridge = np.array([perda_ridge(beta_ridge + t * n) for t in valores_t])
+curvatura = 2 * lambda_reg * (n @ n)
+passo_t = valores_t[1] - valores_t[0]
+curvaturas_ridge = np.diff(perdas_ridge, n=2) / passo_t**2
+np.testing.assert_allclose(perdas_ols, perda(beta_ols), atol=1e-12, rtol=0)
+np.testing.assert_allclose(curvaturas_ridge, curvatura, atol=1e-12, rtol=0)
+
+print("\nQuestão 4 (Parte E)")
+print(f"Gradiente por diferenças finitas: {gradiente_numerico}")
+print(f"Diferença absoluta máxima       : {erro_gradiente:.3e}")
+print(f"Curvatura Ridge ao longo de n   : {curvatura:g}")
+print("\n    t |    Perda OLS |  Perda Ridge")
+for t, valor_ols, valor_ridge in zip(valores_t, perdas_ols, perdas_ridge):
+    print(f"{t:5.1f} | {valor_ols:12.6f} | {valor_ridge:12.6f}")
