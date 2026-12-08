@@ -1,0 +1,989 @@
+% Compilar com pdflatex. As tabelas e as figuras estão neste arquivo.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{portuguese.ldf}{\usepackage[brazilian]{babel}}{}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,float}
+\usepackage[margin=2.35cm]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em plus 0.15em minus 0.12em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\definecolor{azul}{RGB}{25,76,134}
+\definecolor{laranja}{RGB}{175,76,21}
+\definecolor{verde}{RGB}{25,118,92}
+\definecolor{roxo}{RGB}{119,66,135}
+\definecolor{cinza}{gray}{0.35}
+\definecolor{grade}{gray}{0.86}
+\newsavebox{\caixaformula}
+\newcommand{\formula}[1]{%
+  \sbox{\caixaformula}{$\displaystyle #1$}%
+  \[\ifdim\wd\caixaformula>\linewidth
+     \resizebox{\linewidth}{!}{\usebox{\caixaformula}}%
+    \else\usebox{\caixaformula}\fi\]}
+\title{Relatório do Projeto Final\\[3pt]\large Álgebra Linear e Otimização para Machine Learning}
+\author{Lucas Peixoto Gonçalves (RA 233419)\\Rafael Attilio Agricola (RA 249245)\\Guilherme De Godoi Monteiro (RA 237031)}
+\date{}
+\begin{document}
+\maketitle
+\section*{Questão 1 --- Distâncias e vizinhos mais próximos}
+\subsection*{Parte A (1)}
+
+Amostra 1: \(x_{1} = \lbrack 5,0\ \ \ \ \ 30,0\rbrack^{T}\)
+
+\(d_{1}(x_{1},\ x_{novo})\  = \ |5,0\  - \ 6,0|\  + \ |30,0\  - \ 20,0|\  = \ 11,0\)\\
+\(d_2(x_{1}{,}x_{\mathrm{novo}})=\sqrt{(5{,}0-6{,}0)^2+(30{,}0-20{,}0)^2}=\sqrt{1+100}=\sqrt{101}\approx 10{,}0499\)\\
+\(d_{\infty}(x_{1},\ x_{novo})\  = \ max\left( |5,0 - 6,0|,\ |30,0 - 20,0| \right)\  = 10,0\ \)
+
+Amostra 2: \(x_{2} = \lbrack 7,0\ \ \ \ \ 38,0\rbrack^{T}\)
+
+\(d_{1}(x_{2},\ x_{novo})\  = \ |7,0\  - \ 6,0|\  + \ |38,0\  - \ 20,0|\  = \ 19,0\)
+
+\(d_2(x_{2}{,}x_{\mathrm{novo}})=\sqrt{(7{,}0-6{,}0)^2+(38{,}0-20{,}0)^2}=\sqrt{1+324}=\sqrt{325}\approx 18{,}0278\)
+
+\(d_{\infty}(x_{2},\ x_{novo})\  = \ max\left( |7,0 - 6,0|,\ |38,0 - 20,0| \right)\  = max(1,\ 18) = 18,0\ \)
+
+Amostra 3: \(x_{3} = \lbrack 9,0\ \ \ \ \ 40,0\rbrack^{T}\)
+
+\(d_{1}(x_{3},\ x_{novo})\  = \ |9,0\  - \ 6,0|\  + \ |40,0\  - \ 20,0|\  = \ 3 + 20 = 23,0\)
+
+\(d_2(x_{3}{,}x_{\mathrm{novo}})=\sqrt{(9{,}0-6{,}0)^2+(40{,}0-20{,}0)^2}=\sqrt{9+400}=\sqrt{409}\approx 20{,}2237\)
+
+\(d_{\infty}(x_{3},\ x_{novo})\  = \ max\left( |9,0 - 6,0|,\ |40,0 - 20,0| \right)\  = max(3,\ 20) = 20,0\ \)
+
+Amostra 4: \(x_{4} = \lbrack 3,5\ \ \ \ \ 19,0\rbrack^{T}\)
+
+\(d_{1}(x_{4},\ x_{novo})\  = \ |3,5\  - \ 6,0|\  + \ |19,0\  - \ 20,0|\  = \ 2,5 + 1 = 3,5\)
+
+\(d_2(x_{4}{,}x_{\mathrm{novo}})=\sqrt{(3{,}5-6{,}0)^2+(19{,}0-20{,}0)^2}=\sqrt{6{,}25+1}=\sqrt{7{,}25}\approx 2{,}6926\)
+
+\(d_{\infty}(x_{4},\ x_{novo})\  = \ max\left( |3,5 - 6,0|,\ |19,0 - 20,0| \right)\  = max(2,5\ ;\ 1) = 2,5\ \)
+
+Amostra 5: \(x_{5} = \lbrack 8,0\ \ \ \ \ 15,0\rbrack^{T}\)
+
+\(d_{1}(x_{5},\ x_{novo})\  = \ |8,0\  - \ 6,0|\  + \ |15,0\  - \ 20,0|\  = \ 2,0 + 5,0 = 7,0\)
+
+\(d_2(x_{5}{,}x_{\mathrm{novo}})=\sqrt{(8{,}0-6{,}0)^2+(15{,}0-20{,}0)^2}=\sqrt{4+25}=\sqrt{29}\approx 5{,}3852\)
+
+\(d_{\infty}(x_{5},\ x_{novo})\  = \ max\left( |8 - 6,0|,\ |15,0 - 20,0| \right)\  = max(2\ ;\ 5) = 5\ \)
+
+Amostra 6: \(x_{6} = \lbrack 2,0\ \ \ \ \ 35,0\rbrack^{T}\)
+
+\(d_{1}(x_{6},\ x_{novo})\  = \ |2,0\  - \ 6,0|\  + \ |35,0\  - \ 20,0|\  = \ 4,0 + 15,0 = 19,0\)
+
+\(d_2(x_{6}{,}x_{\mathrm{novo}})=\sqrt{(2{,}0-6{,}0)^2+(35{,}0-20{,}0)^2}=\sqrt{16+225}=\sqrt{241}\approx 15{,}5242\)\\
+\(d_{\infty}(x_{6},\ x_{novo})\  = \ max\left( |2 - 6,0|,\ |35,0 - 20,0| \right)\  = max(4\ ;\ 15) = 15,0\ \)
+
+\begin{center}\small
+\begin{tabular}{cccccccc}
+\multicolumn{8}{c}{\textbf{Distâncias até o novo imóvel e ordem dos vizinhos}}\\[3pt]
+\toprule
+Amostra & $x_i^T$ & $d_1$ & Pos. & $d_2$ & Pos. & $d_\infty$ & Pos. \\ \midrule
+1 & (5,0; 30,0) & 11,0 & 3 & 10,0499 & 3 & 10,0 & 3 \\
+2 & (7,0; 38,0) & 19,0 & 4* & 18,0278 & 5 & 18,0 & 5 \\
+3 & (9,0; 40,0) & 23,0 & 6 & 20,2237 & 6 & 20,0 & 6 \\
+4 & (3,5; 19,0) & 3,5 & 1 & 2,6926 & 1 & 2,5 & 1 \\
+5 & (8,0; 15,0) & 7,0 & 2 & 5,3852 & 2 & 5,0 & 2 \\
+6 & (2,0; 35,0) & 19,0 & 5* & 15,5242 & 4 & 15,0 & 4 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize * As amostras 2 e 6 empatam na distância Manhattan.
+\end{center}
+
+\textbf{Justificativa matemática do cálculo vetorizado do código.}
+
+\begin{verbatim}
+diff = X_data - x_novo
+\end{verbatim}
+
+Sendo \(D_{ij}\) o elemento na posição \(ij\) da matriz diff, \(X_{ij}\) o elemento na posição \(ij\) da matriz X\_data e \(N_{ij}\) o elemento na posição \(ij\) de uma matriz auxiliar com a mesma quantidade de linhas diff, no qual todas as linhas tem o valor \({x_{novo}}^{T}\).
+
+\(D_{ij} = X_{ij} - N_{ij} = X_{ij} - (x_{\mathrm{novo}})_j\)
+
+\begin{verbatim}
+d_l1 = np.sum(np.abs(diff), axis=1)
+\end{verbatim}
+
+Sendo \({L1}_{i}\) o elemento na i-ésima linha do vetor coluna \(L1\).
+
+\({L1}_{i} = \left| {\ D}_{i0}\  \right| + \left| {\ D}_{i1}\  \right| = \left| {\ X}_{i0} - N_{i0}\  \right| + \left| {\ X}_{i1} - N_{i1}\  \right| = d_{L1}\left( X_{i\ }\ ,\ N_{i} \right) = d_{L1}\left( X_{i\ },x_{novo} \right)\)
+
+\begin{verbatim}
+d_l2 = np.sqrt(np.sum(diff ** 2, axis=1))
+\end{verbatim}
+
+Sendo \({L2}_{i}\) o elemento na i-ésima linha do vetor coluna \(L2\).
+
+\(L_{2,i}=\sqrt{D_{i0}^2+D_{i1}^2}=\sqrt{(X_{i0}-N_{i0})^2+(X_{i1}-N_{i1})^2}=d_{L_2}(X_i,x_{\mathrm{novo}})\)
+
+\begin{verbatim}
+d_linf = np.max(np.abs(diff), axis=1)
+\end{verbatim}
+
+Sendo \({L\infty}_{i}\) o elemento na i-ésima linha do vetor coluna \(L\infty\).
+
+\({L\infty}_{i} = max\ \left( \ \left| {\ D}_{i0}\  \right|\ ,\ \left| {\ D}_{i1}\  \right|\  \right) = max\ \left( \ \left| {\ X}_{i0} - N_{i0}\  \right|\ ,\ \left| {\ X}_{i1} - N_{i1}\  \right|\  \right) = d_{L\infty}\left( X_{i\ }\ ,\ N_{i} \right) = d_{L\infty}\left( X_{i\ },x_{novo} \right)\)
+
+\subsection*{Parte A (2)} A escala dos atributos afeta o cálculo das distâncias?
+
+Sim. Um atributo com uma magnitude/variância muito maior que os demais domina o cálculo da distância, de forma que ele se torne muito mais importante para o resultado final.
+
+Pode-se observar como as escalas afetam os cálculos das distâncias através da tabela a seguir, que mostra o ranking atualizado utilizando as características padronizadas via \(z\)-score (média nula e desvio-padrão unitário)
+
+\begin{center}\small
+\begin{tabular}{cccccccccc}
+\toprule
+Amostra & $d_1^z$ & Pos. & Pos.$^z$ & $d_2^z$ & Pos. & Pos.$^z$ & $d_\infty^z$ & Pos. & Pos.$^z$ \\ \midrule
+1 & 1,3363 & 3 & 3 & 1,0358 & 3 & 3 & 0,9681 & 3 & 3 \\
+2 & 2,1108 & 4* & 4 & 1,7811 & 5 & 4 & 1,7426 & 5 & 5 \\
+3 & 3,0409 & 6 & 6 & 2,2292 & 6 & 6 & 1,9362 & 6 & 6 \\
+4 & 1,0174 & 1 & 1 & 0,9257 & 1 & 2 & 0,9206 & 1 & 2 \\
+5 & 1,2205 & 2 & 2 & 0,8813 & 2 & 1 & 0,7365 & 2 & 1 \\
+6 & 2,9251 & 5* & 5 & 2,0684 & 4 & 5 & 1,4729 & 4 & 4 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Pos. indica a ordem nos dados brutos. O índice $z$ indica os dados padronizados.
+\end{center}
+
+\subsection*{Parte B (1)}
+
+Sendo \(d_{a}\) a distância euclidiana entre \(x_{novo}\) e o ponto \(a\)\textbf{:}
+
+\(d_{x4} < d_{x5} < d_{x1} < d_{x6} < d_{x2} < d_{x3}\)
+
+\textbf{Com k = 1:}
+
+\(c_{novo} = \ c_{4} = 0\)
+
+\textbf{Com k = 3:}
+
+\(c_{4} = 0\ \ ,\ \ \ \ c_{5} = 1\ \ ,\ \ \ \ c_{1} = 0\ \ \ \  \Rightarrow \ \ \ c_{novo} = 0\)
+
+\(y_{novo} = \frac{y_{4}\  + \ y_{5}\  + y_{1}}{3} = \frac{1,9\  + \ 4,5\  + 2,5}{3} \approx 2,97\)
+
+\subsection*{Parte B (2)}
+
+Com k=1 e sob a hipótese de suavidade, o modelo possui baixo viés e alta variância, resultando em overfitting. Já com k = 6, o algoritmo possui alto viés e baixa variância, resultando em underfitting, afinal o modelo considerará todos os pontos como sendo igualmente importantes, independentemente do posicionamento do ponto desejado.
+
+
+
+\bigskip
+\section*{Questão 2 --- Regressão Linear, Posto e Mínimos Quadrados Clássicos (OLS)}
+
+\subsection*{Parte A --- Posto e compatibilidade}
+
+Com $X=[\mathbf{1},\mathbf{x}_1,\mathbf{x}_2]\in\mathbb{R}^{6\times3}$ e $\mathbf{y}=(2{,}5;\ 3{,}8;\ 4{,}2;\ 1{,}9;\ 4{,}5;\ 1{,}2)^T$, cada linha de $X\mathbf{w}=\mathbf{y}$ dá uma equação $w_0+w_1x_{i1}+w_2x_{i2}=y_i$. São seis equações e três incógnitas, portanto o sistema é sobredeterminado.
+
+Para os seis imóveis, o sistema fica
+\[
+\underbrace{\begin{bmatrix}
+1&5&30\\1&7&38\\1&9&40\\1&3{,}5&19\\1&8&15\\1&2&35
+\end{bmatrix}}_{X}
+\begin{bmatrix}w_0\\w_1\\w_2\end{bmatrix}
+=\begin{bmatrix}2{,}5\\3{,}8\\4{,}2\\1{,}9\\4{,}5\\1{,}2\end{bmatrix}.
+\]
+
+Nas três primeiras linhas de $X$, subtraímos $L_1$ de $L_2$ e $L_3$ e depois subtraímos $2L_2$ de $L_3$. A diagonal fica $(1,2,-6)$ e o determinante vale $-12$, então $\operatorname{rk}(X)=3$. Repetindo em $[X\mid\mathbf y]$ e aplicando $L_4\gets L_4-L_1$ e $L_4\gets L_4+0{,}75L_2$, o menor das quatro primeiras linhas vale $2[(-6)(0{,}375)-(-5)(-0{,}9)]=-13{,}5$. Logo, $\operatorname{rk}([X\mid\mathbf y])=4$.
+
+Pelo teorema de Rouché--Capelli, os postos diferentes tornam o sistema incompatível. O vetor de preços fica fora de $\operatorname{Col}(X)$, de modo que qualquer plano ajustado deixa algum resíduo. Na prática, a variação dos preços também pode depender de fatores ausentes no modelo, além de ruído nas medições.
+
+Ao acrescentar $\mathbf{x}_3=2{,}5\mathbf{x}_1$, a nova matriz $Z$ tem o mesmo espaço-coluna e posto 3. Como $\mathbf v^T Z^T Z\mathbf v=\|Z\mathbf v\|_2^2$, $Z$ e $Z^T Z$ têm o mesmo núcleo e ambos têm posto 3. O vetor $\mathbf v=(0,-2{,}5,0,1)^T$ está nesse núcleo. Assim, $Z(\mathbf w+t\mathbf v)=Z\mathbf w$ para todo $t$. Os pesos deixam de ser únicos, mas o vetor de previsões ótimo é a projeção única de $\mathbf y$ sobre o mesmo espaço-coluna.
+
+\subsection*{Parte B --- Mínimos quadrados}
+
+O gradiente de $\|\mathbf y-X\mathbf w\|_2^2$ é $2X^T(X\mathbf w-\mathbf y)$. Igualando a zero e calculando os produtos, obtemos
+
+\[
+\begin{bmatrix}
+6 & 34{,}5 & 177 \\
+34{,}5 & 235{,}25 & 1032{,}5 \\
+177 & 1032{,}5 & 5755
+\end{bmatrix}
+\begin{bmatrix}\hat w_0\\\hat w_1\\\hat w_2\end{bmatrix}
+=
+\begin{bmatrix}18{,}1\\121{,}95\\533\end{bmatrix}.
+\]
+
+Com $L_2\gets L_2-5{,}75L_1$ e $L_3\gets L_3-29{,}5L_1$, restam $36{,}875\hat w_1+14{,}75\hat w_2=17{,}875$ e $14{,}75\hat w_1+533{,}5\hat w_2=-0{,}95$. Aplicando $L_3\gets L_3-0{,}4L_2$, temos $527{,}6\hat w_2=-8{,}1$. Substituindo nas linhas anteriores, $\hat{\mathbf w}\approx(0{,}646968;\ 0{,}490887;\ -0{,}015353)^T$.
+
+Das equações normais segue que $X^T\hat{\mathbf e}=X^T\mathbf y-X^TX\hat{\mathbf w}=0$. O resíduo é perpendicular a $\operatorname{Col}(X)$. Para qualquer $\mathbf w$, a diferença $X(\hat{\mathbf w}-\mathbf w)$ pertence a esse espaço. Pelo teorema de Pitágoras, $\|\mathbf y-X\mathbf w\|_2^2=\|\hat{\mathbf e}\|_2^2+\|X(\hat{\mathbf w}-\mathbf w)\|_2^2$, com mínimo quando $X\mathbf w=X\hat{\mathbf w}$.
+
+Para área 6 e idade 20, $\hat w_0+6\hat w_1+20\hat w_2\approx3{,}285237$ centenas de milhares de reais. Por $k$-NN com $k=3$, as amostras 4, 5 e 1 dão $(1{,}9+4{,}5+2{,}5)/3\approx2{,}966667$. O OLS ajusta um único plano com as seis amostras. O $k$-NN faz a média dos vizinhos escolhidos para cada consulta.
+
+Resolvendo as equações normais com \texttt{solve} e o problema original com
+\texttt{lstsq}, obtemos os mesmos pesos até a precisão numérica. Para conferir
+a ortogonalidade, calculamos o resíduo nos seis imóveis:
+\[
+\hat{\mathbf e}\approx(-0{,}140825,\ 0{,}300221,\ -0{,}250847,\
+-0{,}173373,\ 0{,}156226,\ 0{,}108598)^T.
+\]
+Daí $\|X^T\hat{\mathbf e}\|_\infty\approx3{,}29\times10^{-14}$,
+abaixo da tolerância de $10^{-10}$.
+
+\bigskip
+\section*{Questão 3 --- Projeção ortogonal e decomposição em valores singulares}
+\subsection*{Parte A (1)}
+
+\(w = \left\lbrack w_{1}\ ,w_{2}\  \right\rbrack^{T}\)
+
+\(\Rightarrow Aw = \left\lbrack {\ w}_{1} + w_{2}\ \ ,\ w_{2}\ \ ,\ \ w_{1}\  \right\rbrack^{T}\)
+
+Dessa forma, o espaço coluna de $A$ (\(col(A)\)) é formado por vetores da forma:
+
+\({col(A)\  = \lbrack a + b\ \ ,\ a\ \ ,\ \ b\ \rbrack}^{T}\ \ \ \ \ com\ \ \ a,b\  \in R\)
+
+Como \(y_{a}\) não tem esse formato: \(y_{a} \notin col(A)\).
+
+\formula{A^T A = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}}
+
+\formula{A^Ty_A = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 5 \\ 5 \end{bmatrix}}
+
+\formula{A^T A \hat{w} = A^T y_A}
+
+\formula{\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} w_1 \\ w_2 \end{bmatrix} = \begin{bmatrix} 5 \\ 5 \end{bmatrix}}
+
+\subsection*{Parte A (2)}
+
+\formula{\begin{cases} 2w_1 + w_2 = 5 \\ w_1 + 2w_2 = 5 \end{cases}}
+
+\(2\ w_{1} + \ w_{2} - \frac{1}{2}\left( w_{1} + 2\ w_{2} \right) = 5 - \frac{5}{2}\)
+
+\(\Rightarrow 2\ w_{1} - \frac{1}{2}w_{1} + \ w_{2} - w_{2} = 5 - \frac{5}{2} \Rightarrow \frac{3}{2}w_{1} = \frac{5}{2} \Rightarrow w_{1} = \frac{5}{3}\)
+
+\(w_{1} + 2\ w_{2} = 5 \Rightarrow \frac{5}{3} + 2\ w_{2} = 5 \Rightarrow 2w_{2} = 5 - \frac{5}{3} = \frac{10}{3} \Rightarrow w_{2} = \frac{5}{3}\)
+
+Logo a projeção ortogonal \(\widehat{y}\) é:
+
+\formula{\hat{\mathbf{y}} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 5/3 \\ 5/3 \end{bmatrix} = \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix}}
+
+Nota-se que \(\widehat{y} \in col(A)\), visto que:
+
+\formula{\hat{\mathbf{y}} = \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix} = \begin{bmatrix} a+b \\ a \\ b \end{bmatrix}  , \ \ \ \ a = \frac{5}{3} \  \ \ e \ \ \ b= \frac{5}{3}}
+
+\subsection*{Parte A (3)}
+
+\formula{\hat{e} = y_a - \hat{y} = \begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix} - \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix} = \begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix}}
+
+\formula{A^T\hat{e} = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix} = \begin{bmatrix} 2/3 + 0 - 2/3 \\ 2/3 - 2/3 + 0 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}}
+
+\formula{y_A = \hat{y} + \hat{e} = \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix} + \begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix}=\begin{bmatrix} 10/3+2/3 \\ 5/3-2/3 \\ 5/3-2/3 \end{bmatrix}=\begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix}}
+
+\subsection*{Parte B (1)}
+
+\formula{S = A^TA = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}}
+
+\formula{S - \lambda  I = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} -  \begin{bmatrix} \lambda  & 0 \\ 0 & \lambda  \end{bmatrix} = \begin{bmatrix} 2 -  \lambda  & 1 \\ 1 & 2 -  \lambda  \end{bmatrix}}
+
+\formula{det(S - \lambda  I ) = (2 -  \lambda )(2 -  \lambda )-1 =\lambda ^2 - 4 \lambda +  3 = 0}
+
+\formula{\implies (\lambda -3)(\lambda -1) = 0}
+
+\formula{\implies \ \lambda _1=1 \ \ \ e \ \ \ \lambda _2=3}
+
+\formula{(S - \lambda I)x = 0}
+
+\formula{\implies \begin{bmatrix} 2 - \lambda_1 & 1 \\ 1 & 2-\lambda_1 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} x_1 + x_2 \\ x_1 + x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}}
+
+\formula{x_1 + x_2 = 0 \implies x_1 = -x_2}
+
+\formula{\implies x = \begin{bmatrix} x_1 \\ -x_1 \end{bmatrix} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}   \implies ||x||_2 = \sqrt{ \left( -1 \right) ^ 2 + 1^2 } = \sqrt{2}}
+
+\formula{\implies q_1 = \frac {x} {||x||_ 2} =  \begin{bmatrix} 1 / \sqrt{2} \\ -1 / \sqrt{2} \end{bmatrix}}
+
+\formula{\implies \begin{bmatrix} 2 - \lambda_2 & 1 \\ 1 & 2-\lambda_2 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} -x_1 + x_2 \\ x_1 - x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}}
+
+\formula{x_1 - x_2 = 0 \implies x_1 = x_2}
+
+\formula{\implies x = \begin{bmatrix} x_1 \\ x_1 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}   \implies ||x||_2 = \sqrt{ 1^ 2 + 1^2 } = \sqrt{2}}
+
+\formula{\implies q_2 = \frac {x} {||x||_ 2} =  \begin{bmatrix} 1 / \sqrt{2} \\ 1 / \sqrt{2} \end{bmatrix}}
+
+\formula{Q = \begin{bmatrix} q_1 & q_2 \end{bmatrix} = \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}}
+
+\formula{Q ^T Q = \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix} \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix} = \begin{bmatrix} 1 / 2+1 / 2 & 0 \\ 0 & 1 / 2+1 / 2 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = I}
+
+\formula{\Lambda = \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix}}
+
+\formula{S = Q \Lambda Q^T = \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}  \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix} \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}}
+
+\formula{\begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}  \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix} \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix} = \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}  \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 3 / \sqrt{2} & 3 / \sqrt{2} \end{bmatrix} =}
+
+\formula{=\begin{bmatrix} 1/ 2 + 3/2 & -1/2+3/2 \\ -1/2 + 3/2 & 1/2+3/2 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}=S}
+
+\subsection*{Parte B (2)}
+
+Pela forma quadrática, sabe-se que S é definida positiva, somente se \(w^{T}Sw > 0\ ,\ \forall\ w \neq 0\).
+
+\formula{w =\begin{bmatrix} w_1 \\ w_2 \end{bmatrix}}
+
+\formula{w^T S w = \begin{bmatrix} w_1 & w_2 \end{bmatrix} \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} w_1 \\ w_2 \end{bmatrix} =\begin{bmatrix} w_1 & w_2 \end{bmatrix} \begin{bmatrix} 2w_1+w_2 \\ w_1+2w_2 \end{bmatrix}=w_1 \left( 2w_1+w_2 \right)+w_2 \left( w_1+2w_2 \right)}
+
+\formula{=w_1 \left( 2w_1+w_2 \right)+w_2 \left( w_1+2w_2 \right)=2w_1^2+2w_1w_2+2w_2^2=(w_1 + w_2)^2 + w_1^2+ w_2^2}
+
+\formula{(w_1 + w_2)^2 \geq 0 \ \ \ w_1^2 \geq 0  \ \ \  w_2^2 \geq 0}
+
+\formula{\implies w^T S w > 0 \ \forall \  w \neq 0}
+
+Pelos sinais dos autovalores:
+
+\formula{\ \lambda _1=1>0 \ \ \ e \ \ \ \lambda _2=3>0 \implies S > 0}
+
+\subsection*{Parte B (3)}
+
+\formula{\kappa (S) = \frac{\lambda_{\max}}{\lambda_{\min}} = \frac{3}{1} = 3}
+
+\subsection*{Parte C (1)}
+
+\formula{\sigma_1 = \sqrt{\lambda_2}=\sqrt{3} \ \ \ \ \ \  \sigma_2 =\sqrt{\lambda_1}= \sqrt{1} = 1 \implies \Sigma =\begin{bmatrix} \sigma_1 & 0 \\ 0 & \sigma_2 \end{bmatrix}= \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \end{bmatrix}}
+
+\formula{v_1 = q_2 = \begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} \ \ \ \ \  v_2 = q_1= \begin{bmatrix} 1/\sqrt{2} \\ -1/\sqrt{2} \end{bmatrix} \implies V = \begin{bmatrix} \mathbf{v}_1 & \mathbf{v}_2 \end{bmatrix} = \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}}
+
+\formula{u_1 = \frac{1}{\sigma_1} A v_1=\frac{1}{\sqrt{3}} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} = \frac{1}{\sqrt{3}} \begin{bmatrix} 2/\sqrt{2} \\ 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} = \begin{bmatrix} 2/\sqrt{6} \\ 1/\sqrt{6} \\ 1/\sqrt{6} \end{bmatrix}}
+
+\formula{u_2 = \frac{1}{\sigma_2} A v_2= \frac{1}{1} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} \\ -1/\sqrt{2} \end{bmatrix} = \begin{bmatrix} 0 \\ -1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix}}
+
+\formula{\implies U = \begin{bmatrix} u_1 & u_2 \end{bmatrix} = \begin{bmatrix} 2/\sqrt{6} & 0 \\ 1/\sqrt{6} & -1/\sqrt{2} \\ 1/\sqrt{6} & 1/\sqrt{2} \end{bmatrix}}
+
+\formula{\implies A = U\Sigma V^T = \begin{bmatrix} 2/\sqrt{6} & 0 \\ 1/\sqrt{6} & -1/\sqrt{2} \\ 1/\sqrt{6} & 1/\sqrt{2} \end{bmatrix} \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}}
+
+\subsection*{Parte C (2)}
+
+\formula{\sigma_1 u_1 v_1^T = \sqrt{3} \begin{bmatrix} 2/\sqrt{6} \\ 1/\sqrt{6} \\ 1/\sqrt{6} \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \end{bmatrix} = \sqrt{3} \begin{bmatrix} 2/\sqrt{12} & 2/\sqrt{12}  \\ 1/\sqrt{12} & 1/\sqrt{12} \\ 1/\sqrt{12} & 1/\sqrt{12} \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix}}
+
+\formula{\sigma_2 u_2 v_2^T = 1 \begin{bmatrix} 0 \\ -1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix}}
+
+\formula{\sum \sigma_i u_i v_i^T = \begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix} + \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = A}
+
+\subsection*{Parte D (1)}
+
+\formula{\hat{A}^{(1)}=\sigma_1 u_1v_1^T=\sqrt{3} \begin{bmatrix} 2/\sqrt{6} \\ 1/\sqrt{6} \\ 1/\sqrt{6} \end{bmatrix}  \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2}  \end{bmatrix} =\begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix}}
+
+\subsection*{Parte D (2)}
+
+Ao truncar a decomposição no primeiro termo, o Teorema de Eckart-Young-Mirsky garante que \({\widehat{A}}^{\ (1)}\) é a melhor aproximação de posto \(1\) e que o erro exato é igual ao primeiro valor singular descartado (\(\sigma_{2}\)).
+
+Confirmação direta pela matriz de erro residual:
+
+\formula{E = A - \hat{A}^{(1)} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} - \begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix}}
+
+Pela definição de norma espectral \(||E||_{2} = \sigma_{\max}(E) = \sqrt{\lambda_{\max}(E^TE)}\). (Sendo x um autovalor de \(E^{T}E\)).
+
+\formula{E^T E = \begin{bmatrix} 0 & -1/2 & 1/2 \\ 0 & 1/2 & -1/2 \end{bmatrix} \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix} = \begin{bmatrix} 1/2 & -1/2 \\ -1/2 & 1/2 \end{bmatrix}}
+
+\formula{det \left( E^TE - x I \right ) = \det\begin{bmatrix} 1/2 - x & -1/2 \\ -1/2 & 1/2 - x \end{bmatrix}= \left( 1/2 - x \right)^ 2 -  1/4}
+
+\formula{\implies \left( 1/2 - x \right)^ 2 -  1/4 = 1/4 -x+x^2-1/4=x^2-x=x(x-1)=0 \implies x_1 = 1 \ \ \ x_2=0}
+
+Logo, \(\lambda_{\max}(E^{T}E) = 1\). Ou seja:
+
+\formula{\|A - \hat{A}^{(1)}\|_2 = \|E\|_2 = \sqrt{x_{\max}(E^TE)} = \sqrt{1} = 1 = \sigma_2}
+
+\subsection*{Parte D (3)}
+
+\formula{P=V \Sigma V^T= \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix} \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}}
+
+\formula{=\begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}\begin{bmatrix} \sqrt{3}/\sqrt{2} &  \sqrt{3}/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}=\begin{bmatrix} \frac{\sqrt{3} + 1}{2} & \frac{\sqrt{3} - 1}{2} \\ \frac{\sqrt{3} - 1}{2} & \frac{\sqrt{3} + 1}{2} \end{bmatrix}}
+
+\formula{O = U V^T = \begin{bmatrix} 2/\sqrt{6} & 0 \\ 1/\sqrt{6} & -1/\sqrt{2} \\ 1/\sqrt{6} & 1/\sqrt{2} \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix} =\begin{bmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{3}} \\ \frac{1 - \sqrt{3}}{2\sqrt{3}} & \frac{1 + \sqrt{3}}{2\sqrt{3}} \\ \frac{1 + \sqrt{3}}{2\sqrt{3}} & \frac{1 - \sqrt{3}}{2\sqrt{3}} \end{bmatrix}}
+
+\formula{OP = \begin{bmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{3}} \\ \frac{1 - \sqrt{3}}{2\sqrt{3}} & \frac{1 + \sqrt{3}}{2\sqrt{3}} \\ \frac{1 + \sqrt{3}}{2\sqrt{3}} & \frac{1 - \sqrt{3}}{2\sqrt{3}} \end{bmatrix} \begin{bmatrix} \frac{\sqrt{3} + 1}{2} & \frac{\sqrt{3} - 1}{2} \\ \frac{\sqrt{3} - 1}{2} & \frac{\sqrt{3} + 1}{2} \end{bmatrix}}
+
+\formula{= \begin{bmatrix} \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} + 1}{2} \right) + \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} - 1}{2} \right) & \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} - 1}{2} \right) + \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} + 1}{2} \right) \\ \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) + \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) & \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) + \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) \\ \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) + \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) & \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) + \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) \end{bmatrix}}
+
+\formula{= \begin{bmatrix} \frac{2\sqrt{3}}{2\sqrt{3}} & \frac{2\sqrt{3}}{2\sqrt{3}} \\ \frac{-2 + 2}{4\sqrt{3}} & \frac{4\sqrt{3}}{4\sqrt{3}} \\ \frac{4\sqrt{3}}{4\sqrt{3}} & \frac{2 - 2}{4\sqrt{3}} \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = A}
+
+Explicação do significado físico-geométrico das componentes OP:
+
+A matriz \(O\) é uma transformação linear de rotação e reflexão que não altera a estrutura rígida de uma forma. Já a matriz \(P\) deforma uma forma ao longo dos sentidos dos vetores \(v_{1}\) e \(v_{2}\). Usando uma analogia com um número complexo: \(z = re^{i\theta}\), \(O\) é o equivalente ao \(e^{i\theta}\) e \(P\) o equivalente ao \(r\).
+
+\bigskip
+\section*{Questão 4 --- Gradiente, Hessiana e regularização Ridge}
+
+\[
+B=\begin{bmatrix}2&1&3\\0&2&2\\1&0&1\end{bmatrix},\qquad
+\mathbf y_B=(5,2,1)^T,\qquad L(\boldsymbol\beta)=\|B\boldsymbol\beta-\mathbf y_B\|_2^2.
+\]
+\subsection*{Parte A --- Gradiente e maior descida}
+
+Escrevendo $L(\boldsymbol\beta)=r_1^2+r_2^2+r_3^2$, os resíduos são
+\[
+\begin{aligned}
+r_1&=2\beta_1+\beta_2+3\beta_3-5,\\
+r_2&=2\beta_2+2\beta_3-2,\\
+r_3&=\beta_1+\beta_3-1.
+\end{aligned}
+\]
+
+A regra da cadeia dá $\partial L/\partial\beta_j=\sum_i 2r_i\,\partial r_i/\partial\beta_j$. Substituindo os coeficientes de cada coluna de $B$,
+\[
+\begin{aligned}
+\partial L/\partial\beta_1 &= 2r_1(2)+2r_2(0)+2r_3(1),\\
+\partial L/\partial\beta_2 &= 2r_1(1)+2r_2(2)+2r_3(0),\\
+\partial L/\partial\beta_3 &= 2r_1(3)+2r_2(2)+2r_3(1).
+\end{aligned}
+\]
+
+Agrupando as três derivadas, $\nabla L=2B^T\mathbf r=2B^T(B\boldsymbol\beta-\mathbf y_B)$. Para $\|\mathbf v\|_2=1$, derivar $L(\boldsymbol\beta+h\mathbf v)$ em $h=0$ dá $D_{\mathbf v}L=\nabla L^T\mathbf v$. Por Cauchy--Schwarz, esse produto é pelo menos $-\|\nabla L\|_2$. Quando o gradiente é não nulo, a igualdade ocorre em $\mathbf v=-\nabla L/\|\nabla L\|_2$.
+
+Em $\boldsymbol\beta_0=(1,1,1)^T$, temos $\mathbf r=(1,2,1)^T$, $L=6$ e $\nabla L=(6,10,16)^T$. A direção é $-(3,5,8)^T/\sqrt{98}$ e a derivada nessa direção vale $-14\sqrt{2}$.
+
+\subsection*{Parte B --- Jacobiano e Hessiana}
+
+Na convenção \emph{denominator layout}, $(J_{\mathbf r})_{ij}=\partial r_j/\partial\beta_i=B_{ji}$. Logo, $J_{\mathbf r}=B^T$ em todo ponto. Para $g(\mathbf r)=\mathbf r^T\mathbf r$, a regra da cadeia dá $\nabla_{\boldsymbol\beta}(g\circ\mathbf r)=J_{\mathbf r}(2\mathbf r)$. É esse produto que faz a derivada voltar da saída de uma etapa para sua entrada no backpropagation.
+
+Derivando $\nabla L=2B^TB\boldsymbol\beta-2B^T\mathbf y_B$, obtemos
+\[
+H=2B^TB=
+\begin{bmatrix}
+10&4&14\\
+4&10&14\\
+14&14&28
+\end{bmatrix}.
+\]
+
+Para qualquer $B$, temos $\mathbf v^TH\mathbf v=2\|B\mathbf v\|_2^2\ge0$, de modo que $L$ é convexa. Para esta matriz, multiplicar $H$ pelos vetores $(1,1,-1)^T$, $(1,-1,0)^T$ e $(1,1,2)^T$ dá, respectivamente, $0$, $6(1,-1,0)^T$ e $42(1,1,2)^T$. Os vetores são ortogonais entre si e formam uma base. O autovalor zero corresponde à direção sem curvatura.
+
+\subsection*{Parte C --- Vale plano}
+
+Como $\mathbf b_3=\mathbf b_1+\mathbf b_2$ e as duas primeiras colunas são independentes, $\mathbf n=(1,1,-1)^T$ gera o núcleo de $B$. Se $\boldsymbol\beta^*$ satisfaz as equações normais, então $B(\boldsymbol\beta^*+t\mathbf n)=B\boldsymbol\beta^*$ para todo $t$. O resíduo permanece igual, logo $L(\boldsymbol\beta^*+t\mathbf n)=L(\boldsymbol\beta^*)$ e $\nabla L(\boldsymbol\beta^*+t\mathbf n)=0$.
+
+\subsection*{Parte D --- Ridge}
+
+Para $L_\lambda=L+\lambda\|\boldsymbol\beta\|_2^2$, o gradiente é $2B^T(B\boldsymbol\beta-\mathbf y_B)+2\lambda\boldsymbol\beta$ e a Hessiana é $H_\lambda=H+2\lambda I$. Cada autovetor de $H$ continua sendo autovetor de $H_\lambda$, com autovalor deslocado por $2\lambda$. Assim, o menor autovalor é $2\lambda>0$. A perda é estritamente convexa e o único ponto estacionário é o mínimo global:
+\[
+(B^TB+\lambda I)\boldsymbol\beta_\lambda=B^T\mathbf y_B.
+\]
+
+Para $\lambda=1$, o lado direito é $(11,9,20)^T$ e as linhas da matriz são $(6,2,7)$, $(2,6,7)$ e $(7,7,15)$. Subtraindo a segunda equação da primeira, $4(\beta_1-\beta_2)=2$. Somando as duas primeiras, $8(\beta_1+\beta_2)+14\beta_3=20$. Junto à terceira, isso dá $\beta_3=\beta_1+\beta_2=10/11$. Portanto $\boldsymbol\beta_{\lambda=1}=(31/44,9/44,10/11)^T$.
+
+\subsection*{Parte E --- Validação numérica}
+
+Ao longo de $\boldsymbol\beta_\lambda+t\mathbf n$, o resíduo também fica constante. Da condição de estacionariedade multiplicada por $\mathbf n^T$ e de $B\mathbf n=0$, segue que $\mathbf n^T\boldsymbol\beta_\lambda=0$. Assim,
+\[
+L_\lambda(\boldsymbol\beta_\lambda+t\mathbf n)
+=L_\lambda(\boldsymbol\beta_\lambda)+\lambda t^2\|\mathbf n\|_2^2.
+\]
+A segunda derivada em $t$ vale $2\lambda\|\mathbf n\|_2^2=6$ para $\lambda=1$.
+
+Em geral, diminuir $h$ reduz o erro de truncamento da diferença central, de ordem $O(h^2)$, mas amplifica o erro de arredondamento, de ordem $O(\epsilon_{\mathrm{maq}}/h)$ para valores de perda de escala fixa. Aqui, a expansão é exata:
+\[
+L(\boldsymbol\beta\pm h\mathbf e_j)
+=L(\boldsymbol\beta)\pm 2h\,\mathbf r^TB\mathbf e_j+h^2\|B\mathbf e_j\|_2^2.
+\]
+Ao subtrair as expansões e dividir por $2h$, restam os termos da derivada exata. Em ponto flutuante, a subtração de dois valores de perda quase iguais deixa o resultado sensível ao arredondamento.
+
+Para cada coordenada $j$, calculamos
+\[
+\frac{L(\boldsymbol\beta_0+h\mathbf e_j)-L(\boldsymbol\beta_0-h\mathbf e_j)}{2h},
+\qquad h=10^{-5}.
+\]
+A maior diferença absoluta em relação ao gradiente $(6,10,16)^T$ foi de
+$1{,}05\times10^{-10}$. Os autovalores da Hessiana passaram de $(0,6,42)$
+para $(2,8,44)$ com $\lambda=1$.
+
+Tomando a solução de mínimos quadrados de menor norma,
+$\boldsymbol\beta^*=(17,3,20)^T/21$, a perda vale $16/21$ em toda a reta.
+Na reta que passa pela solução Ridge, a perda vale $49/22+3t^2$.
+Assim, andar a mesma distância para os dois lados do mínimo produz o mesmo
+aumento na perda Ridge.
+\begin{center}\small
+\begin{tabular}{ccc}
+\toprule
+$t$ & $L(\boldsymbol\beta^*+t\mathbf n)$ & $L_1(\boldsymbol\beta_{\lambda=1}+t\mathbf n)$ \\ \midrule
+-2 & 0,761905 & 14,227273 \\
+-1,5 & 0,761905 & 8,977273 \\
+-1 & 0,761905 & 5,227273 \\
+-0,5 & 0,761905 & 2,977273 \\
+0 & 0,761905 & 2,227273 \\
+0,5 & 0,761905 & 2,977273 \\
+1 & 0,761905 & 5,227273 \\
+1,5 & 0,761905 & 8,977273 \\
+2 & 0,761905 & 14,227273 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bigskip
+\section*{Questão 5 --- Convergência do GD, condicionamento e regressão logística}
+
+\subsection*{Parte A --- Maior descida, $L$-suavidade e Lema da Descida}
+
+Para $\|\mathbf u\|_2=1$, a derivada direcional é $D_{\mathbf u}f(\mathbf w)=\nabla f(\mathbf w)^T\mathbf u$. Por Cauchy--Schwarz, $|\nabla f(\mathbf w)^T\mathbf u|\le\|\nabla f(\mathbf w)\|_2$, logo $D_{\mathbf u}f(\mathbf w)\ge-\|\nabla f(\mathbf w)\|_2$. Quando $\nabla f(\mathbf w)\ne\mathbf 0$, a igualdade só ocorre em $\mathbf u^*=-\nabla f(\mathbf w)/\|\nabla f(\mathbf w)\|_2$. Andar um passo de tamanho $\alpha\|\nabla f(\mathbf w_k)\|_2$ nessa direção dá $\mathbf w_{k+1}=\mathbf w_k-\alpha\nabla f(\mathbf w_k)$.
+
+Uma função $f$ é $L$-suave quando $\|\nabla f(\mathbf y)-\nabla f(\mathbf x)\|_2\le L\|\mathbf y-\mathbf x\|_2$ para quaisquer $\mathbf x,\mathbf y\in\mathbb R^d$. Se $f\in C^2$, a Hessiana é simétrica e, para $\|\mathbf v\|_2=1$,
+\[
+\mathbf v^T\nabla^2 f(\mathbf w)\mathbf v
+=\lim_{t\to 0^+}\frac{\mathbf v^T[\nabla f(\mathbf w+t\mathbf v)-\nabla f(\mathbf w)]}{t}
+\le L,
+\]
+logo $\lambda_{\max}(\nabla^2 f(\mathbf w))\le L$. Por outro lado, se $f$ é convexa ($\nabla^2 f\succeq0$), temos $\|\nabla^2 f(\mathbf w)\|_2=\lambda_{\max}(\nabla^2 f(\mathbf w))\le L$. Pelo teorema fundamental do cálculo,
+\[
+\|\nabla f(\mathbf y)-\nabla f(\mathbf x)\|_2
+=\left\|\int_0^1\nabla^2 f(\mathbf x+t(\mathbf y-\mathbf x))(\mathbf y-\mathbf x)\,dt\right\|_2
+\le L\|\mathbf y-\mathbf x\|_2.
+\]
+
+Tomando $g(t)=f(\mathbf x+t(\mathbf y-\mathbf x))$ em $[0,1]$, temos $g'(t)=\nabla f(\mathbf x+t(\mathbf y-\mathbf x))^T(\mathbf y-\mathbf x)$. Pelo teorema fundamental do cálculo, por Cauchy--Schwarz e pela $L$-suavidade,
+\[
+\begin{aligned}
+f(\mathbf y)-f(\mathbf x)-\nabla f(\mathbf x)^T(\mathbf y-\mathbf x)
+&=\int_0^1[\nabla f(\mathbf x+t(\mathbf y-\mathbf x))-\nabla f(\mathbf x)]^T(\mathbf y-\mathbf x)\,dt\\
+&\le\int_0^1 Lt\|\mathbf y-\mathbf x\|_2^2\,dt=\frac{L}{2}\|\mathbf y-\mathbf x\|_2^2.
+\end{aligned}
+\]
+Rearranjando os termos, obtemos o majorante quadrático $f(\mathbf y)\le f(\mathbf x)+\nabla f(\mathbf x)^T(\mathbf y-\mathbf x)+\frac{L}{2}\|\mathbf y-\mathbf x\|_2^2$.
+
+Substituindo $\mathbf y=\mathbf w_{k+1}=\mathbf w_k-\alpha\nabla f(\mathbf w_k)$ no majorante, chegamos a $f(\mathbf w_{k+1})\le f(\mathbf w_k)-\alpha(1-\frac{L\alpha}{2})\|\nabla f(\mathbf w_k)\|_2^2$. Se o gradiente é não nulo, a cota cai estritamente se, e somente se, $0<\alpha<2/L$. Maximizando $\alpha-\frac{L}{2}\alpha^2$ em $\alpha$, a derivada $1-L\alpha=0$ dá $\alpha^*=1/L$ e o Lema da Descida:
+\[
+f(\mathbf w_{k+1})\le f(\mathbf w_k)-\frac{1}{2L}\|\nabla f(\mathbf w_k)\|_2^2.
+\]
+
+\subsection*{Parte B --- Dinâmica espectral e taxa de contração de Chebyshev}
+
+Considere $f(\mathbf w)=\frac12\mathbf w^TA\mathbf w-\mathbf b^T\mathbf w$, com $A=A^T\succ0$ e $A\mathbf w^*=\mathbf b$. O gradiente vale $\nabla f(\mathbf w_k)=A\mathbf w_k-A\mathbf w^*=A\mathbf e_k$, em que $\mathbf e_k=\mathbf w_k-\mathbf w^*$. Subtraindo $\mathbf w^*$ do passo do GD, fica $\mathbf e_{k+1}=(I-\alpha A)\mathbf e_k$.
+
+Usando a decomposição espectral $A=Q\Lambda Q^T$ ($Q^TQ=I$) e $\tilde{\mathbf e}_k=Q^T\mathbf e_k$, multiplicamos a relação por $Q^T$ à esquerda e obtemos $\tilde{\mathbf e}_{k+1}=(I-\alpha\Lambda)\tilde{\mathbf e}_k$. Como $I-\alpha\Lambda$ é diagonal, o erro se separa em $d$ equações independentes: $\tilde e_{k+1,i}=(1-\alpha\lambda_i)\tilde e_{k,i}=(1-\alpha\lambda_i)^{k+1}\tilde e_{0,i}$.
+
+A função $\lambda\mapsto|1-\alpha\lambda|$ é convexa em $[\lambda_{\min},\lambda_{\max}]$, então seu máximo ocorre nos extremos. Isso leva ao problema minimax de Chebyshev:
+\[
+\min_{\alpha>0}\max_i|1-\alpha\lambda_i|
+=\min_{\alpha>0}\max\{1-\alpha\lambda_{\min},\ \alpha\lambda_{\max}-1\}.
+\]
+Como $1-\alpha\lambda_{\min}$ decresce e $\alpha\lambda_{\max}-1$ cresce em $\alpha$, o mínimo fica na interseção $1-\alpha^*\lambda_{\min}=\alpha^*\lambda_{\max}-1$. Resolvendo para $\alpha^*$ e escrevendo $\kappa=\lambda_{\max}/\lambda_{\min}$, temos
+\[
+\alpha^*=\frac{2}{\lambda_{\max}+\lambda_{\min}},\qquad
+\rho^*=\frac{\lambda_{\max}-\lambda_{\min}}{\lambda_{\max}+\lambda_{\min}}=\frac{\kappa-1}{\kappa+1}.
+\]
+Escrevendo $\mathbf w_k=\mathbf w^*+\mathbf e_k$ e usando $A\mathbf w^*=\mathbf b$, obtemos $f(\mathbf w_k)-f^*=\frac12\mathbf e_k^TA\mathbf e_k=\frac12\sum_i\lambda_i\tilde e_{k,i}^2$. Como $|1-\alpha^*\lambda_i|\le\rho^*$ e $\lambda_i>0$,
+\[
+f(\mathbf w_k)-f^*=\frac12\sum_{i=1}^d\lambda_i(1-\alpha^*\lambda_i)^{2k}\tilde e_{0,i}^2\le(\rho^*)^{2k}\left(f(\mathbf w_0)-f^*\right).
+\]
+
+\subsection*{Parte C --- Mau condicionamento e pré-condicionamento via $z$-score}
+
+As curvas de nível de $f$ são elipsoides com semi-eixos proporcionais a $1/\sqrt{\lambda_i}$. Quando $\kappa\gg1$, elas formam uma ravina estreita ao longo de $\mathbf q_{\min}$. O gradiente $\nabla f(\mathbf w)=A\mathbf e$ multiplica o erro na direção de $\mathbf q_{\max}$ por um fator $\kappa$ maior em relação a $\mathbf q_{\min}$. Por isso, o gradiente aponta quase perpendicular ao fundo do vale, quase ortogonal a $\mathbf w^*-\mathbf w$. Como o passo fica limitado por $\alpha<2/\lambda_{\max}$, o algoritmo oscila entre as paredes ($1-\alpha^*\lambda_{\max}=-\rho^*\approx-1$) e avança devagar pelo fundo.
+
+Seja $X_c$ a matriz de atributos centrada e $H=\frac1N X_c^TX_c$, com variâncias $s_j^2=H_{jj}$ (\texttt{ddof=0}) na diagonal de $D=\operatorname{diag}(s_1^2,\dots,s_d^2)$. Para $\tilde X_c=X_cD^{-1/2}$, temos $\tilde H=\frac1N\tilde X_c^T\tilde X_c=D^{-1/2}HD^{-1/2}$. Cada entrada vale $\tilde H_{jk}=H_{jk}/(s_js_k)$, formando a matriz de correlação de Pearson com $\tilde H_{jj}=1$.
+
+Em $\mathcal D$ ($N=6$), $\mu_1=5{,}75$, $\mu_2=29{,}5$, $S_{11}=36{,}875$, $S_{22}=533{,}5$ e $S_{12}=14{,}75$ dão $r\approx0{,}105162$. Com a coluna de bias, $2X^TX$ tem autovalores $\{0{,}8084;\ 97{,}1221;\ 11894{,}5696\}$, $\kappa\approx14714{,}2235$, $\alpha^*\approx1{,}681325\times10^{-4}$ e $\rho^*\approx0{,}999864$. Depois do $z$-score, a ortogonalidade $\mathbf 1^T\tilde X_c=\mathbf 0^T$ torna $2\tilde X^T\tilde X$ bloco-diagonal. Com \texttt{ddof=0}, temos $\kappa=(1+r)/(1-r)\approx1{,}2350$. Com \texttt{ddof=1} (usado no notebook), os autovalores são $10(1-r)$, $10(1+r)$ e $12$, o que dá $\kappa=12/[10(1-r)]\approx1{,}3410$, $\alpha^*\approx0{,}095473$ e $\rho^*\approx0{,}145673$.
+
+Para $f(\mathbf w)=\ell(X_c\mathbf w)$ e $\tilde f(\tilde{\mathbf w})=f(D^{-1/2}\tilde{\mathbf w})$, os pesos se ligam por $\mathbf w=D^{-1/2}\tilde{\mathbf w}$ e os gradientes por $\nabla_{\tilde{\mathbf w}}\tilde f=D^{-1/2}\nabla_{\mathbf w}f$. Multiplicando o passo $\tilde{\mathbf w}_{k+1}=\tilde{\mathbf w}_k-\alpha\nabla_{\tilde{\mathbf w}}\tilde f(\tilde{\mathbf w}_k)$ por $D^{-1/2}$ à esquerda, vem
+\[
+\mathbf w_{k+1}=\mathbf w_k-\alpha D^{-1}\nabla_{\mathbf w}f(\mathbf w_k)=\mathbf w_k-\alpha M^{-1}\nabla_{\mathbf w}f(\mathbf w_k).
+\]
+Esse passo coincide com a PGD usando o pré-condicionador diagonal de Jacobi $M=D$. Cada coordenada $w_j$ passa a usar a taxa efetiva $\alpha/s_j^2$, e no teste numérico a diferença ficou abaixo de $5{,}55\times10^{-17}$.
+
+\subsection*{Parte D --- Regressão logística e estrita convexidade}
+
+Considere $\mathcal L(\mathbf w)=-\frac1N\sum_{n=1}^N[c_n\ln\hat y_n+(1-c_n)\ln(1-\hat y_n)]+\lambda\|\mathbf w\|_2^2$, com $\hat y_n=\sigma(z_n)=(1+e^{-z_n})^{-1}$, $z_n=\mathbf w^T\mathbf x_n$ e $\lambda=0{,}1$. Como $\sigma'(z)=\sigma(z)(1-\sigma(z))$, a regra da cadeia dá $\partial\ell_n/\partial z_n=-[c_n/\hat y_n-(1-c_n)/(1-\hat y_n)]\hat y_n(1-\hat y_n)=\hat y_n-c_n$. Como $\nabla_{\mathbf w}z_n=\mathbf x_n$, somar nas $N$ amostras e juntar o termo quadrático leva a
+\[
+\nabla_{\mathbf w}\mathcal L(\mathbf w)=\frac1N X^T(\hat{\mathbf y}-\mathbf c)+2\lambda\mathbf w.
+\]
+Igualar esse gradiente a zero mistura $\mathbf w$ fora da exponencial, em $2\lambda\mathbf w$, e dentro das exponenciais de $\sigma(\mathbf w^T\mathbf x_n)$. Esse sistema é não linear e transcendental, sem solução exata em forma fechada, o que exige um algoritmo iterativo.
+
+Derivando o gradiente outra vez e usando $\nabla_{\mathbf w}\hat y_n=\hat y_n(1-\hat y_n)\mathbf x_n$, obtemos a Hessiana:
+\[
+\nabla_{\mathbf w}^2\mathcal L(\mathbf w)=\frac1N X^TSX+2\lambda I,\qquad
+S=\operatorname{diag}(\hat y_1(1-\hat y_1),\dots,\hat y_N(1-\hat y_N)).
+\]
+Como $\hat y_n\in(0,1)$, cada entrada $s_n=\hat y_n(1-\hat y_n)$ é positiva, logo $S\succeq0$. Para todo $\mathbf v\ne\mathbf 0$, vale $\mathbf v^T\nabla_{\mathbf w}^2\mathcal L(\mathbf w)\mathbf v=\frac1N\|S^{1/2}X\mathbf v\|_2^2+2\lambda\|\mathbf v\|_2^2\ge2\lambda\|\mathbf v\|_2^2>0$, então $\nabla_{\mathbf w}^2\mathcal L(\mathbf w)\succeq2\lambda I\succ0$ em todo $\mathbb R^3$. Logo, a perda é $2\lambda$-fortemente convexa e cresce para o infinito quando $\|\mathbf w\|_2\to\infty$, garantindo mínimo global único e convergência do GD com $\alpha=1/L$, onde $L=\frac14\lambda_{\max}(\frac1N X^TX)+2\lambda$. Se as classes forem separáveis, existe $\mathbf u$ com $\mathbf u^T\mathbf x_n$ positivo na classe $1$ e negativo na classe $0$. Sem regularização ($\lambda=0$), andar ao longo de $t\mathbf u$ com $t\to+\infty$ faz a perda cair rumo a zero sem atingir mínimo finito, levando $\|\mathbf w_k\|_2\to\infty$.
+
+Na validação em \texttt{numpy} puro com 2000 iterações, o GD no OLS com $z$-score atinge $f^*=0{,}239147$, enquanto nos dados brutos para em $29{,}485251$. Na regressão logística padronizada, temos $L=0{,}4500$ contra $L=248{,}0035$ nos dados brutos, e os autovalores da Hessiana no ótimo valem $\{0{,}3271;\ 0{,}3952;\ 0{,}4299\}$, todos acima de $2\lambda=0{,}20$. O GD converge para $\hat{\mathbf w}=[-0{,}407885;\ 0{,}896095;\ -0{,}221284]^T$, coincidindo com o método de Newton em 4 iterações com diferença de $1{,}39\times10^{-15}$. As probabilidades estimadas são $[0{,}3394;\allowbreak\ 0{,}4557;\allowbreak\ 0{,}6082;\allowbreak\ 0{,}2839;\allowbreak\ 0{,}6559;\allowbreak\ 0{,}1464]$, com acurácia de $100\%$ no treino.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_q5_convergencia.png}
+\caption{Convergência em 2000 iterações: subotimalidade OLS com cota teórica de Chebyshev (esquerda) e perda logística regularizada (direita).}
+\end{figure}
+
+\bigskip
+\section*{Questão 6 --- Otimização estocástica, momento e métodos adaptativos}
+
+\subsection*{Parte A --- Gradiente de mini-batch}
+
+Sejam $I_1,\ldots,I_b$ sorteios independentes e uniformes entre as $N$ amostras. Com $\mathbf G_j=\nabla\ell_{I_j}(\mathbf w)$, cada parcela tem média $\boldsymbol\mu=N^{-1}\sum_i\nabla\ell_i(\mathbf w)=\nabla\mathcal L(\mathbf w)$. Portanto $\mathbb E[b^{-1}\sum_j\mathbf G_j]=\boldsymbol\mu$.
+
+Para um $\mathbf w$ fixo, seja $\Sigma$ a covariância de $\mathbf G_j$. Os termos cruzados $\mathbb E[(\mathbf G_j-\boldsymbol\mu)(\mathbf G_k-\boldsymbol\mu)^T]$ se anulam para $j\ne k$ pela independência. Logo, $\operatorname{Cov}(\mathbf g_b)=b^{-2}b\Sigma=\Sigma/b$. Isso dá $\sigma^2/b$ para uma coordenada de variância $\sigma^2$ ou um limite superior quando $\sigma^2$ é apenas uma cota.
+
+Lotes maiores reduzem o ruído de cada atualização e permitem processar mais amostras em paralelo. Cada atualização usa mais dados e, com o mesmo orçamento de amostras, cabem menos atualizações. Com reposição, até um lote de tamanho $N$ pode repetir índices e ter variância positiva.
+
+\subsection*{Parte B --- Robbins--Monro}
+
+As condições sobre os passos positivos são $\sum_t\alpha_t=\infty$ e $\sum_t\alpha_t^2<\infty$. A primeira impede que os passos fiquem pequenos tão cedo que ainda sobre uma distância até o mínimo. Se o ruído tem média condicional zero e covariância limitada, sua contribuição acumulada tem variância limitada por uma constante vezes $\sum_t\alpha_t^2$. Assim, os erros dos sorteios têm um efeito cada vez menor sobre os pesos. A convergência também depende das hipóteses usuais sobre a perda e a estabilidade dos iterados.
+
+Para $\alpha_t=\alpha_0/t^\gamma$, a série dos passos diverge quando $\gamma\le1$ e a dos quadrados converge quando $2\gamma>1$. Logo, $1/2<\gamma\le1$. O cronograma da simulação, $\alpha_t=\alpha_0/(1+\gamma t)$, é assintoticamente proporcional a $1/t$.
+
+\subsection*{Parte C --- Polyak e Nesterov}
+
+No momento de Polyak, $\mathbf v_{t+1}=\beta\mathbf v_t+\alpha\mathbf g_t$ e $\mathbf w_{t+1}=\mathbf w_t-\mathbf v_{t+1}$. O deslocamento é $-\mathbf v_t$: parte dele sobrevive ao passo seguinte e o restante se dissipa, como uma velocidade com atrito em uma superfície de energia $f$. Com $\mathbf v_0=0$, a recorrência dá $\mathbf v_{t+1}=\alpha\sum_{i=0}^t\beta^{t-i}\mathbf g_i$.
+
+Numa coordenada em que $g_i=g$ tem sinal constante, o módulo tende a $\alpha|g|/(1-\beta)$. Numa coordenada em que $g_i=(-1)^ig$, a soma vale $\alpha(-1)^t g[1-(-\beta)^{t+1}]/(1+\beta)$. Assim, os termos de sinais alternados se cancelam parcialmente. Com $\beta=0{,}9$, os multiplicadores assintóticos são $10$ e aproximadamente $0{,}526$, respectivamente.
+
+O Nesterov avalia o gradiente em $\mathbf w_t-\beta\mathbf v_t$. Se esse deslocamento cruza o fundo do vale, o gradiente calculado do outro lado corrige a direção já na mesma iteração. Na quadrática, o passo inteiro é $(I-\alpha H)(\mathbf w_t-\beta\mathbf v_t)$. Para $\alpha=0{,}01$, o fator da coordenada de curvatura $100$ é zero, então $w_1$ zera no primeiro passo.
+
+\subsection*{Parte D --- RMSProp e Adam}
+
+No RMSProp, $\mathbf v_t=\beta_2\mathbf v_{t-1}+(1-\beta_2)\mathbf g_t^{\odot2}$ e
+$\mathbf w_{t+1}=\mathbf w_t-\alpha\,\mathbf g_t/(\sqrt{\mathbf v_t}+\epsilon)$, onde o quadrado, a raiz e a divisão são calculados coordenada a coordenada. O fator diagonal $1/(\sqrt{v_{t,j}}+\epsilon)$ reduz o passo em coordenadas com histórico de gradientes grandes e preserva passos maiores nas demais.
+
+O Adam usa o mesmo segundo momento não centrado e acrescenta $\mathbf m_t=\beta_1\mathbf m_{t-1}+(1-\beta_1)\mathbf g_t$. Substituindo a recorrência até $\mathbf m_0=0$, obtemos
+\[
+\mathbf m_t=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{t-i}\mathbf g_i.
+\]
+Se os gradientes têm média comum $\boldsymbol\mu$, a soma geométrica dá $\mathbb E[\mathbf m_t]=(1-\beta_1^t)\boldsymbol\mu$. A mesma conta com $\mathbf g_i^{\odot2}$ dá o fator $1-\beta_2^t$ para o segundo momento. Para compensar o efeito de iniciar os momentos em zero, o passo usa
+\[
+\widehat{\mathbf m}_t=\frac{\mathbf m_t}{1-\beta_1^t},\qquad
+\widehat{\mathbf v}_t=\frac{\mathbf v_t}{1-\beta_2^t},\qquad
+\mathbf w_{t+1}=\mathbf w_t-\alpha\frac{\widehat{\mathbf m}_t}{\sqrt{\widehat{\mathbf v}_t}+\epsilon}.
+\]
+
+\subsection*{Parte E --- Resultados}
+
+O SGD usa a perda $\mathcal L(\mathbf w)=\|X\mathbf w-\mathbf y\|_2^2/(2N)$, com intercepto e atributos padronizados pelo desvio padrão amostral. A referência resolve $X^TX\mathbf w=X^T\mathbf y$. Cada época usa seis sorteios com reposição, agrupados em lotes de $1$, $2$ ou $6$. As médias e os desvios padrão vêm de 20 repetições com semente fixa. Ao fim de 200 épocas, os lotes de 1 e 2 ficaram mais próximos da referência. O lote de 6 teve apenas uma atualização por época, então a dispersão das perdas finais também reflete a diferença no número de atualizações.
+
+Partimos de pesos nulos e usamos $\alpha_t=0{,}1/(1+0{,}05t)$ por atualização.
+Nas equações normais obtivemos $\hat{\mathbf w}=(3{,}016667,\ 1{,}333099,\ -0{,}158585)^T$ e perda $0{,}019929$. A tabela mostra o resultado ao fim das 200 épocas.
+\begin{center}\small
+\begin{tabular}{ccccc}
+\toprule
+Lote & Atualizações & Perda média & Desvio padrão & Distância média a $\hat{\mathbf w}$ \\ \midrule
+1 & 1200 & 0,019983 & 0,000052 & 0,009905 \\
+2 & 600 & 0,019984 & 0,000033 & 0,010599 \\
+6 & 200 & 0,020592 & 0,000338 & 0,038223 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(350,134)
+\put(46,121){\makebox(0,0)[l]{Perda média acima da perda OLS (escala logarítmica)}}
+\put(46.00,21){\color{grade}\line(0,1){90}}
+\put(46.00,14){\makebox(0,0){\scriptsize 0}}
+\put(117.25,21){\color{grade}\line(0,1){90}}
+\put(117.25,14){\makebox(0,0){\scriptsize 50}}
+\put(188.50,21){\color{grade}\line(0,1){90}}
+\put(188.50,14){\makebox(0,0){\scriptsize 100}}
+\put(259.75,21){\color{grade}\line(0,1){90}}
+\put(259.75,14){\makebox(0,0){\scriptsize 150}}
+\put(331.00,21){\color{grade}\line(0,1){90}}
+\put(331.00,14){\makebox(0,0){\scriptsize 200}}
+\put(46,21.00){\color{grade}\line(1,0){285}}
+\put(42,21.00){\makebox(0,0)[r]{\scriptsize $10^{-5}$}}
+\put(46,36.00){\color{grade}\line(1,0){285}}
+\put(42,36.00){\makebox(0,0)[r]{\scriptsize $10^{-4}$}}
+\put(46,51.00){\color{grade}\line(1,0){285}}
+\put(42,51.00){\makebox(0,0)[r]{\scriptsize $10^{-3}$}}
+\put(46,66.00){\color{grade}\line(1,0){285}}
+\put(42,66.00){\makebox(0,0)[r]{\scriptsize $10^{-2}$}}
+\put(46,81.00){\color{grade}\line(1,0){285}}
+\put(42,81.00){\makebox(0,0)[r]{\scriptsize $10^{-1}$}}
+\put(46,96.00){\color{grade}\line(1,0){285}}
+\put(42,96.00){\makebox(0,0)[r]{\scriptsize $10^{0}$}}
+\put(46,111.00){\color{grade}\line(1,0){285}}
+\put(42,111.00){\makebox(0,0)[r]{\scriptsize $10^{1}$}}
+{\color{azul}\linethickness{0.75pt}
+\qbezier(46.00,106.84)(46.71,102.85)(47.42,98.85)
+\qbezier(47.42,98.85)(48.14,95.91)(48.85,92.96)
+\qbezier(48.85,92.96)(49.56,90.78)(50.27,88.59)
+\qbezier(50.27,88.59)(50.99,87.17)(51.70,85.74)
+\qbezier(51.70,85.74)(52.41,84.10)(53.12,82.47)
+\qbezier(53.12,82.47)(53.84,81.06)(54.55,79.65)
+\qbezier(54.55,79.65)(55.26,78.42)(55.98,77.19)
+\qbezier(55.98,77.19)(56.69,76.16)(57.40,75.13)
+\qbezier(57.40,75.13)(58.11,74.36)(58.83,73.59)
+\qbezier(58.83,73.59)(59.54,72.63)(60.25,71.67)
+\qbezier(60.25,71.67)(63.81,68.24)(67.38,64.81)
+\qbezier(67.38,64.81)(70.94,61.56)(74.50,58.32)
+\qbezier(74.50,58.32)(78.06,56.87)(81.62,55.42)
+\qbezier(81.62,55.42)(85.19,53.54)(88.75,51.67)
+\qbezier(88.75,51.67)(92.31,50.81)(95.88,49.95)
+\qbezier(95.88,49.95)(99.44,49.02)(103.00,48.09)
+\qbezier(103.00,48.09)(106.56,47.01)(110.12,45.92)
+\qbezier(110.12,45.92)(113.69,45.15)(117.25,44.39)
+\qbezier(117.25,44.39)(120.81,42.81)(124.38,41.23)
+\qbezier(124.38,41.23)(127.94,40.55)(131.50,39.86)
+\qbezier(131.50,39.86)(135.06,39.63)(138.62,39.40)
+\qbezier(138.62,39.40)(142.19,39.26)(145.75,39.13)
+\qbezier(145.75,39.13)(149.31,38.33)(152.88,37.53)
+\qbezier(152.88,37.53)(156.44,37.28)(160.00,37.03)
+\qbezier(160.00,37.03)(163.56,36.87)(167.12,36.71)
+\qbezier(167.12,36.71)(170.69,36.94)(174.25,37.17)
+\qbezier(174.25,37.17)(177.81,37.42)(181.38,37.67)
+\qbezier(181.38,37.67)(184.94,38.10)(188.50,38.52)
+\qbezier(188.50,38.52)(192.06,37.69)(195.62,36.86)
+\qbezier(195.62,36.86)(199.19,37.01)(202.75,37.15)
+\qbezier(202.75,37.15)(206.31,36.97)(209.88,36.80)
+\qbezier(209.88,36.80)(213.44,37.07)(217.00,37.33)
+\qbezier(217.00,37.33)(220.56,37.37)(224.12,37.40)
+\qbezier(224.12,37.40)(227.69,37.25)(231.25,37.09)
+\qbezier(231.25,37.09)(234.81,36.94)(238.38,36.79)
+\qbezier(238.38,36.79)(241.94,36.68)(245.50,36.57)
+\qbezier(245.50,36.57)(249.06,36.45)(252.62,36.33)
+\qbezier(252.62,36.33)(256.19,36.13)(259.75,35.93)
+\qbezier(259.75,35.93)(263.31,35.39)(266.88,34.85)
+\qbezier(266.88,34.85)(270.44,34.05)(274.00,33.25)
+\qbezier(274.00,33.25)(277.56,33.38)(281.12,33.52)
+\qbezier(281.12,33.52)(284.69,33.77)(288.25,34.03)
+\qbezier(288.25,34.03)(291.81,33.88)(295.38,33.73)
+\qbezier(295.38,33.73)(298.94,33.40)(302.50,33.07)
+\qbezier(302.50,33.07)(306.06,33.25)(309.62,33.43)
+\qbezier(309.62,33.43)(313.19,32.91)(316.75,32.39)
+\qbezier(316.75,32.39)(320.31,32.14)(323.88,31.88)
+\qbezier(323.88,31.88)(327.44,31.94)(331.00,32.00)
+}
+{\color{laranja}\linethickness{0.75pt}
+\qbezier(46.00,106.84)(46.71,104.65)(47.42,102.46)
+\qbezier(47.42,102.46)(48.14,100.69)(48.85,98.92)
+\qbezier(48.85,98.92)(49.56,97.50)(50.27,96.08)
+\qbezier(50.27,96.08)(50.99,94.93)(51.70,93.78)
+\qbezier(51.70,93.78)(52.41,92.76)(53.12,91.75)
+\qbezier(53.12,91.75)(53.84,90.72)(54.55,89.70)
+\qbezier(54.55,89.70)(55.26,88.65)(55.98,87.61)
+\qbezier(55.98,87.61)(56.69,86.81)(57.40,86.01)
+\qbezier(57.40,86.01)(58.11,85.25)(58.83,84.48)
+\qbezier(58.83,84.48)(59.54,83.76)(60.25,83.04)
+\qbezier(60.25,83.04)(63.81,80.00)(67.38,76.96)
+\qbezier(67.38,76.96)(70.94,74.53)(74.50,72.09)
+\qbezier(74.50,72.09)(78.06,70.23)(81.62,68.37)
+\qbezier(81.62,68.37)(85.19,66.40)(88.75,64.42)
+\qbezier(88.75,64.42)(92.31,63.08)(95.88,61.74)
+\qbezier(95.88,61.74)(99.44,60.41)(103.00,59.07)
+\qbezier(103.00,59.07)(106.56,57.99)(110.12,56.91)
+\qbezier(110.12,56.91)(113.69,55.62)(117.25,54.33)
+\qbezier(117.25,54.33)(120.81,53.10)(124.38,51.87)
+\qbezier(124.38,51.87)(127.94,51.20)(131.50,50.53)
+\qbezier(131.50,50.53)(135.06,49.79)(138.62,49.05)
+\qbezier(138.62,49.05)(142.19,48.66)(145.75,48.28)
+\qbezier(145.75,48.28)(149.31,47.42)(152.88,46.56)
+\qbezier(152.88,46.56)(156.44,46.14)(160.00,45.73)
+\qbezier(160.00,45.73)(163.56,45.05)(167.12,44.37)
+\qbezier(167.12,44.37)(170.69,43.96)(174.25,43.55)
+\qbezier(174.25,43.55)(177.81,43.27)(181.38,43.00)
+\qbezier(181.38,43.00)(184.94,42.99)(188.50,42.98)
+\qbezier(188.50,42.98)(192.06,42.53)(195.62,42.09)
+\qbezier(195.62,42.09)(199.19,41.91)(202.75,41.74)
+\qbezier(202.75,41.74)(206.31,41.55)(209.88,41.37)
+\qbezier(209.88,41.37)(213.44,41.13)(217.00,40.90)
+\qbezier(217.00,40.90)(220.56,40.66)(224.12,40.43)
+\qbezier(224.12,40.43)(227.69,40.13)(231.25,39.83)
+\qbezier(231.25,39.83)(234.81,39.41)(238.38,38.99)
+\qbezier(238.38,38.99)(241.94,38.93)(245.50,38.86)
+\qbezier(245.50,38.86)(249.06,38.58)(252.62,38.31)
+\qbezier(252.62,38.31)(256.19,38.29)(259.75,38.28)
+\qbezier(259.75,38.28)(263.31,37.92)(266.88,37.56)
+\qbezier(266.88,37.56)(270.44,37.16)(274.00,36.75)
+\qbezier(274.00,36.75)(277.56,36.52)(281.12,36.29)
+\qbezier(281.12,36.29)(284.69,36.00)(288.25,35.71)
+\qbezier(288.25,35.71)(291.81,35.14)(295.38,34.58)
+\qbezier(295.38,34.58)(298.94,34.05)(302.50,33.53)
+\qbezier(302.50,33.53)(306.06,33.66)(309.62,33.79)
+\qbezier(309.62,33.79)(313.19,33.48)(316.75,33.17)
+\qbezier(316.75,33.17)(320.31,33.04)(323.88,32.92)
+\qbezier(323.88,32.92)(327.44,32.50)(331.00,32.08)
+}
+{\color{verde}\linethickness{0.75pt}
+\qbezier(46.00,106.84)(46.71,106.08)(47.42,105.32)
+\qbezier(47.42,105.32)(48.14,104.66)(48.85,103.99)
+\qbezier(48.85,103.99)(49.56,103.42)(50.27,102.84)
+\qbezier(50.27,102.84)(50.99,102.31)(51.70,101.78)
+\qbezier(51.70,101.78)(52.41,101.27)(53.12,100.76)
+\qbezier(53.12,100.76)(53.84,100.26)(54.55,99.76)
+\qbezier(54.55,99.76)(55.26,99.28)(55.98,98.81)
+\qbezier(55.98,98.81)(56.69,98.35)(57.40,97.88)
+\qbezier(57.40,97.88)(58.11,97.39)(58.83,96.90)
+\qbezier(58.83,96.90)(59.54,96.51)(60.25,96.13)
+\qbezier(60.25,96.13)(63.81,94.23)(67.38,92.34)
+\qbezier(67.38,92.34)(70.94,90.57)(74.50,88.80)
+\qbezier(74.50,88.80)(78.06,87.39)(81.62,85.98)
+\qbezier(81.62,85.98)(85.19,84.53)(88.75,83.08)
+\qbezier(88.75,83.08)(92.31,81.93)(95.88,80.79)
+\qbezier(95.88,80.79)(99.44,79.70)(103.00,78.60)
+\qbezier(103.00,78.60)(106.56,77.64)(110.12,76.67)
+\qbezier(110.12,76.67)(113.69,75.78)(117.25,74.88)
+\qbezier(117.25,74.88)(120.81,74.01)(124.38,73.13)
+\qbezier(124.38,73.13)(127.94,72.33)(131.50,71.52)
+\qbezier(131.50,71.52)(135.06,70.78)(138.62,70.03)
+\qbezier(138.62,70.03)(142.19,69.39)(145.75,68.74)
+\qbezier(145.75,68.74)(149.31,68.05)(152.88,67.35)
+\qbezier(152.88,67.35)(156.44,66.75)(160.00,66.15)
+\qbezier(160.00,66.15)(163.56,65.59)(167.12,65.03)
+\qbezier(167.12,65.03)(170.69,64.48)(174.25,63.92)
+\qbezier(174.25,63.92)(177.81,63.47)(181.38,63.01)
+\qbezier(181.38,63.01)(184.94,62.44)(188.50,61.86)
+\qbezier(188.50,61.86)(192.06,61.46)(195.62,61.05)
+\qbezier(195.62,61.05)(199.19,60.67)(202.75,60.30)
+\qbezier(202.75,60.30)(206.31,59.98)(209.88,59.67)
+\qbezier(209.88,59.67)(213.44,59.24)(217.00,58.80)
+\qbezier(217.00,58.80)(220.56,58.47)(224.12,58.14)
+\qbezier(224.12,58.14)(227.69,57.77)(231.25,57.40)
+\qbezier(231.25,57.40)(234.81,57.02)(238.38,56.64)
+\qbezier(238.38,56.64)(241.94,56.24)(245.50,55.84)
+\qbezier(245.50,55.84)(249.06,55.44)(252.62,55.05)
+\qbezier(252.62,55.05)(256.19,54.70)(259.75,54.35)
+\qbezier(259.75,54.35)(263.31,54.11)(266.88,53.87)
+\qbezier(266.88,53.87)(270.44,53.59)(274.00,53.32)
+\qbezier(274.00,53.32)(277.56,53.05)(281.12,52.77)
+\qbezier(281.12,52.77)(284.69,52.50)(288.25,52.23)
+\qbezier(288.25,52.23)(291.81,51.87)(295.38,51.51)
+\qbezier(295.38,51.51)(298.94,51.16)(302.50,50.81)
+\qbezier(302.50,50.81)(306.06,50.49)(309.62,50.18)
+\qbezier(309.62,50.18)(313.19,49.86)(316.75,49.55)
+\qbezier(316.75,49.55)(320.31,49.20)(323.88,48.85)
+\qbezier(323.88,48.85)(327.44,48.59)(331.00,48.33)
+}
+\put(190,2){\makebox(0,0){\scriptsize Época}}
+\end{picture}
+\par {\color{azul}\rule[0.5ex]{10pt}{1pt}} Lote 1\quad {\color{laranja}\rule[0.5ex]{10pt}{1pt}} Lote 2\quad {\color{verde}\rule[0.5ex]{10pt}{1pt}} Lote 6
+\par\smallskip Convergência do SGD nas 20 repetições.
+\end{center}
+\end{minipage}
+
+No segundo experimento usamos $f(w_1,w_2)=(100w_1^2+w_2^2)/2$,
+$\mathbf w_0=(10,10)^T$ e paramos na primeira iteração para a qual
+$\|\mathbf w_t\|_2<10^{-6}$. Para o GD, o passo de Chebyshev é $2/(100+1)$.
+Para Polyak e Nesterov, usamos $\alpha=0{,}01$ e $\beta=0{,}9$.
+Para Adam, usamos $\alpha=0{,}1$, $\beta_1=0{,}9$, $\beta_2=0{,}999$
+e $\epsilon=10^{-8}$.
+
+\begin{center}\small
+\begin{tabular}{ccccc}
+\toprule
+Método & Iterações & $\|\mathbf w_t\|_2$ & Cruzamentos em $w_1$ & Em $w_2$ \\ \midrule
+GD & 824 & $9{,}84\times10^{-7}$ & 824 & 0 \\
+Polyak & 302 & $9{,}90\times10^{-7}$ & 104 & 8 \\
+Nesterov & 209 & $9{,}17\times10^{-7}$ & 0 & 5 \\
+Adam & 353 & $1{,}37\times10^{-7}$ & 1 & 1 \\
+Newton & 1 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+No GD, o passo de Chebyshev multiplica $w_1$ por $-99/101$ e $w_2$ por $99/101$. Por isso o primeiro peso muda de sinal em todos os passos, enquanto o segundo se aproxima de zero pelo mesmo lado. Polyak cruza os dois eixos, com mais cruzamentos na direção rígida. Nesterov elimina essa oscilação em $w_1$ com o passo dado e ainda cruza em $w_2$. O Adam dá passos parecidos nas duas coordenadas, mesmo com os gradientes em escalas diferentes. Até atingir a tolerância, ele cruza cada eixo uma vez.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(350,134)
+\put(46,121){\makebox(0,0)[l]{$w_2$}}
+\put(46.00,21){\color{grade}\line(0,1){90}}
+\put(46.00,14){\makebox(0,0){\scriptsize -10}}
+\put(117.25,21){\color{grade}\line(0,1){90}}
+\put(117.25,14){\makebox(0,0){\scriptsize -5}}
+\put(188.50,21){\color{grade}\line(0,1){90}}
+\put(188.50,14){\makebox(0,0){\scriptsize 0}}
+\put(259.75,21){\color{grade}\line(0,1){90}}
+\put(259.75,14){\makebox(0,0){\scriptsize 5}}
+\put(331.00,21){\color{grade}\line(0,1){90}}
+\put(331.00,14){\makebox(0,0){\scriptsize 10}}
+\put(46,21.00){\color{grade}\line(1,0){285}}
+\put(42,21.00){\makebox(0,0)[r]{\scriptsize 0}}
+\put(46,39.00){\color{grade}\line(1,0){285}}
+\put(42,39.00){\makebox(0,0)[r]{\scriptsize 2}}
+\put(46,57.00){\color{grade}\line(1,0){285}}
+\put(42,57.00){\makebox(0,0)[r]{\scriptsize 4}}
+\put(46,75.00){\color{grade}\line(1,0){285}}
+\put(42,75.00){\makebox(0,0)[r]{\scriptsize 6}}
+\put(46,93.00){\color{grade}\line(1,0){285}}
+\put(42,93.00){\makebox(0,0)[r]{\scriptsize 8}}
+\put(46,111.00){\color{grade}\line(1,0){285}}
+\put(42,111.00){\makebox(0,0)[r]{\scriptsize 10}}
+{\color{azul}\linethickness{0.75pt}
+\qbezier(331.00,111.00)(189.91,110.11)(48.82,109.22)
+\qbezier(48.82,109.22)(187.12,108.34)(325.41,107.47)
+\qbezier(325.41,107.47)(189.86,106.61)(54.30,105.76)
+\qbezier(54.30,105.76)(187.17,104.92)(320.04,104.08)
+\qbezier(320.04,104.08)(189.80,103.26)(59.56,102.44)
+\qbezier(59.56,102.44)(187.22,101.63)(314.89,100.82)
+\qbezier(314.89,100.82)(189.75,100.03)(64.62,99.24)
+\qbezier(64.62,99.24)(187.27,98.47)(309.93,97.69)
+\qbezier(309.93,97.69)(189.70,96.93)(69.47,96.17)
+\qbezier(69.47,96.17)(187.32,95.43)(305.17,94.69)
+\qbezier(305.17,94.69)(189.66,93.96)(74.14,93.23)
+\qbezier(74.14,93.23)(187.37,92.51)(300.59,91.80)
+\qbezier(300.59,91.80)(189.61,91.09)(78.63,90.39)
+\qbezier(78.63,90.39)(187.41,89.71)(296.20,89.02)
+\qbezier(296.20,89.02)(189.57,88.35)(82.93,87.67)
+\qbezier(82.93,87.67)(187.45,87.01)(291.98,86.35)
+\qbezier(291.98,86.35)(189.52,85.71)(87.07,85.06)
+\qbezier(87.07,85.06)(187.50,84.42)(287.92,83.79)
+\qbezier(287.92,83.79)(189.48,83.17)(91.05,82.55)
+\qbezier(91.05,82.55)(187.54,81.94)(284.02,81.33)
+}
+{\color{laranja}\linethickness{0.75pt}
+\qbezier(331.00,111.00)(259.75,110.55)(188.50,110.10)
+\qbezier(188.50,110.10)(124.38,109.25)(60.25,108.40)
+\qbezier(60.25,108.40)(66.66,107.20)(73.08,105.99)
+\qbezier(73.08,105.99)(136.56,104.49)(200.04,102.98)
+\qbezier(200.04,102.98)(251.41,101.21)(302.77,99.45)
+\qbezier(302.77,99.45)(291.86,97.47)(280.96,95.48)
+\qbezier(280.96,95.48)(224.91,93.33)(168.87,91.17)
+\qbezier(168.87,91.17)(128.24,88.88)(87.62,86.59)
+\qbezier(87.62,86.59)(101.50,84.20)(115.38,81.81)
+\qbezier(115.38,81.81)(164.43,79.35)(213.48,76.90)
+\qbezier(213.48,76.90)(245.14,74.41)(276.79,71.92)
+\qbezier(276.79,71.92)(261.14,69.42)(245.48,66.93)
+\qbezier(245.48,66.93)(202.90,64.45)(160.32,61.98)
+\qbezier(160.32,61.98)(136.09,59.55)(111.85,57.11)
+\qbezier(111.85,57.11)(128.37,54.74)(144.88,52.37)
+\qbezier(144.88,52.37)(181.55,50.09)(218.23,47.80)
+\qbezier(218.23,47.80)(236.37,45.60)(254.51,43.41)
+\qbezier(254.51,43.41)(237.83,41.32)(221.15,39.23)
+\qbezier(221.15,39.23)(189.82,37.26)(158.48,35.29)
+\qbezier(158.48,35.29)(145.29,33.45)(132.09,31.60)
+}
+{\color{verde}\linethickness{0.75pt}
+\qbezier(331.00,111.00)(259.75,110.55)(188.50,110.10)
+\qbezier(188.50,110.10)(188.50,109.25)(188.50,108.41)
+\qbezier(188.50,108.41)(188.50,107.22)(188.50,106.02)
+\qbezier(188.50,106.02)(188.50,104.54)(188.50,103.05)
+\qbezier(188.50,103.05)(188.50,101.32)(188.50,99.58)
+\qbezier(188.50,99.58)(188.50,97.64)(188.50,95.71)
+\qbezier(188.50,95.71)(188.50,93.60)(188.50,91.50)
+\qbezier(188.50,91.50)(188.50,89.28)(188.50,87.05)
+\qbezier(188.50,87.05)(188.50,84.74)(188.50,82.43)
+\qbezier(188.50,82.43)(188.50,80.06)(188.50,77.70)
+\qbezier(188.50,77.70)(188.50,75.30)(188.50,72.91)
+\qbezier(188.50,72.91)(188.50,70.52)(188.50,68.13)
+\qbezier(188.50,68.13)(188.50,65.76)(188.50,63.39)
+\qbezier(188.50,63.39)(188.50,61.07)(188.50,58.75)
+\qbezier(188.50,58.75)(188.50,56.50)(188.50,54.24)
+\qbezier(188.50,54.24)(188.50,52.06)(188.50,49.89)
+\qbezier(188.50,49.89)(188.50,47.80)(188.50,45.72)
+\qbezier(188.50,45.72)(188.50,43.74)(188.50,41.76)
+\qbezier(188.50,41.76)(188.50,39.89)(188.50,38.02)
+\qbezier(188.50,38.02)(188.50,36.27)(188.50,34.52)
+}
+{\color{roxo}\linethickness{0.75pt}
+\qbezier(331.00,111.00)(330.29,110.55)(329.58,110.10)
+\qbezier(329.58,110.10)(328.86,109.65)(328.15,109.20)
+\qbezier(328.15,109.20)(327.44,108.75)(326.73,108.30)
+\qbezier(326.73,108.30)(326.01,107.85)(325.30,107.40)
+\qbezier(325.30,107.40)(324.59,106.95)(323.88,106.50)
+\qbezier(323.88,106.50)(323.17,106.06)(322.46,105.61)
+\qbezier(322.46,105.61)(321.75,105.16)(321.04,104.71)
+\qbezier(321.04,104.71)(320.33,104.26)(319.63,103.82)
+\qbezier(319.63,103.82)(318.92,103.37)(318.21,102.92)
+\qbezier(318.21,102.92)(317.51,102.48)(316.80,102.03)
+\qbezier(316.80,102.03)(316.10,101.59)(315.39,101.14)
+\qbezier(315.39,101.14)(314.69,100.70)(313.98,100.25)
+\qbezier(313.98,100.25)(313.28,99.81)(312.58,99.37)
+\qbezier(312.58,99.37)(311.88,98.93)(311.18,98.48)
+\qbezier(311.18,98.48)(310.49,98.04)(309.79,97.60)
+\qbezier(309.79,97.60)(309.09,97.16)(308.40,96.72)
+\qbezier(308.40,96.72)(307.70,96.29)(307.01,95.85)
+\qbezier(307.01,95.85)(306.32,95.41)(305.63,94.98)
+\qbezier(305.63,94.98)(304.94,94.54)(304.25,94.11)
+\qbezier(304.25,94.11)(303.57,93.67)(302.88,93.24)
+}
+\put(190,2){\makebox(0,0){\scriptsize $w_1$}}
+\end{picture}
+\par {\color{azul}\rule[0.5ex]{10pt}{1pt}} GD\quad {\color{laranja}\rule[0.5ex]{10pt}{1pt}} Polyak\quad {\color{verde}\rule[0.5ex]{10pt}{1pt}} Nesterov\quad {\color{roxo}\rule[0.5ex]{10pt}{1pt}} Adam
+\par\smallskip Primeiros 20 passos na quadrática, a partir de $(10,10)^T$.
+\end{center}
+\end{minipage}
+
+Para $f(\mathbf w)=\tfrac12\mathbf w^TH\mathbf w$, temos $\nabla f=H\mathbf w$ e $\nabla^2 f=H$. Como $H$ é invertível, o passo exato de Newton dá $\mathbf w-H^{-1}H\mathbf w=\mathbf0$. Assim, Newton chega à origem em um passo. O mesmo cálculo vale, em aritmética exata, para qualquer $H$ simétrica positiva definida, mesmo quando o número de condição é alto.
+\end{document}
