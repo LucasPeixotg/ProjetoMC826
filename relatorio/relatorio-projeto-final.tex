@@ -2,10 +2,11 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\IfFileExists{portuguese.ldf}{\usepackage[brazilian]{babel}}{}
 \usepackage{lmodern}
-\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,float}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor}
 \usepackage[margin=2.35cm]{geometry}
+\usepackage{float}
+\IfFileExists{portuguese.ldf}{\usepackage[brazil]{babel}}{}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.48em plus 0.15em minus 0.12em}
 \setlength{\emergencystretch}{2em}
@@ -28,52 +29,22 @@
 \begin{document}
 \maketitle
 \section*{Questão 1 --- Distâncias e vizinhos mais próximos}
-\subsection*{Parte A (1)}
 
-Amostra 1: \(x_{1} = \lbrack 5,0\ \ \ \ \ 30,0\rbrack^{T}\)
+\subsection*{Parte A --- Distâncias entre os imóveis}
 
-\(d_{1}(x_{1},\ x_{novo})\  = \ |5,0\  - \ 6,0|\  + \ |30,0\  - \ 20,0|\  = \ 11,0\)\\
-\(d_2(x_{1}{,}x_{\mathrm{novo}})=\sqrt{(5{,}0-6{,}0)^2+(30{,}0-20{,}0)^2}=\sqrt{1+100}=\sqrt{101}\approx 10{,}0499\)\\
-\(d_{\infty}(x_{1},\ x_{novo})\  = \ max\left( |5,0 - 6,0|,\ |30,0 - 20,0| \right)\  = 10,0\ \)
-
-Amostra 2: \(x_{2} = \lbrack 7,0\ \ \ \ \ 38,0\rbrack^{T}\)
-
-\(d_{1}(x_{2},\ x_{novo})\  = \ |7,0\  - \ 6,0|\  + \ |38,0\  - \ 20,0|\  = \ 19,0\)
-
-\(d_2(x_{2}{,}x_{\mathrm{novo}})=\sqrt{(7{,}0-6{,}0)^2+(38{,}0-20{,}0)^2}=\sqrt{1+324}=\sqrt{325}\approx 18{,}0278\)
-
-\(d_{\infty}(x_{2},\ x_{novo})\  = \ max\left( |7,0 - 6,0|,\ |38,0 - 20,0| \right)\  = max(1,\ 18) = 18,0\ \)
-
-Amostra 3: \(x_{3} = \lbrack 9,0\ \ \ \ \ 40,0\rbrack^{T}\)
-
-\(d_{1}(x_{3},\ x_{novo})\  = \ |9,0\  - \ 6,0|\  + \ |40,0\  - \ 20,0|\  = \ 3 + 20 = 23,0\)
-
-\(d_2(x_{3}{,}x_{\mathrm{novo}})=\sqrt{(9{,}0-6{,}0)^2+(40{,}0-20{,}0)^2}=\sqrt{9+400}=\sqrt{409}\approx 20{,}2237\)
-
-\(d_{\infty}(x_{3},\ x_{novo})\  = \ max\left( |9,0 - 6,0|,\ |40,0 - 20,0| \right)\  = max(3,\ 20) = 20,0\ \)
-
-Amostra 4: \(x_{4} = \lbrack 3,5\ \ \ \ \ 19,0\rbrack^{T}\)
-
-\(d_{1}(x_{4},\ x_{novo})\  = \ |3,5\  - \ 6,0|\  + \ |19,0\  - \ 20,0|\  = \ 2,5 + 1 = 3,5\)
-
-\(d_2(x_{4}{,}x_{\mathrm{novo}})=\sqrt{(3{,}5-6{,}0)^2+(19{,}0-20{,}0)^2}=\sqrt{6{,}25+1}=\sqrt{7{,}25}\approx 2{,}6926\)
-
-\(d_{\infty}(x_{4},\ x_{novo})\  = \ max\left( |3,5 - 6,0|,\ |19,0 - 20,0| \right)\  = max(2,5\ ;\ 1) = 2,5\ \)
-
-Amostra 5: \(x_{5} = \lbrack 8,0\ \ \ \ \ 15,0\rbrack^{T}\)
-
-\(d_{1}(x_{5},\ x_{novo})\  = \ |8,0\  - \ 6,0|\  + \ |15,0\  - \ 20,0|\  = \ 2,0 + 5,0 = 7,0\)
-
-\(d_2(x_{5}{,}x_{\mathrm{novo}})=\sqrt{(8{,}0-6{,}0)^2+(15{,}0-20{,}0)^2}=\sqrt{4+25}=\sqrt{29}\approx 5{,}3852\)
-
-\(d_{\infty}(x_{5},\ x_{novo})\  = \ max\left( |8 - 6,0|,\ |15,0 - 20,0| \right)\  = max(2\ ;\ 5) = 5\ \)
-
-Amostra 6: \(x_{6} = \lbrack 2,0\ \ \ \ \ 35,0\rbrack^{T}\)
-
-\(d_{1}(x_{6},\ x_{novo})\  = \ |2,0\  - \ 6,0|\  + \ |35,0\  - \ 20,0|\  = \ 4,0 + 15,0 = 19,0\)
-
-\(d_2(x_{6}{,}x_{\mathrm{novo}})=\sqrt{(2{,}0-6{,}0)^2+(35{,}0-20{,}0)^2}=\sqrt{16+225}=\sqrt{241}\approx 15{,}5242\)\\
-\(d_{\infty}(x_{6},\ x_{novo})\  = \ max\left( |2 - 6,0|,\ |35,0 - 20,0| \right)\  = max(4\ ;\ 15) = 15,0\ \)
+Para encontrar os vizinhos de $x_{\mathrm{novo}}=(6,20)^T$, começamos calculando quanto cada imóvel difere dele em área e em idade. Tomemos a amostra 4, com área $3{,}5$ e idade $19$. A diferença em relação ao novo imóvel é $(3{,}5-6,\,19-20)=(-2{,}5,-1)$. As três normas usam esse mesmo par de números:
+\[
+\begin{aligned}
+d_1 &= 2{,}5+1=3{,}5,\\
+d_2 &= \sqrt{(-2{,}5)^2+(-1)^2}=\sqrt{7{,}25}\approx 2{,}6926,\\
+d_\infty &= \max(2{,}5,1)=2{,}5.
+\end{aligned}
+\]
+A distância Manhattan soma as duas diferenças em módulo. A euclidiana mede o comprimento do segmento entre os pontos e a do máximo considera a coordenada em que eles mais diferem. Por exemplo, na amostra 1, as diferenças em módulo são $1$ e $10$, o que dá $d_1=11$, $d_2=\sqrt{101}$ e $d_\infty=10$. Repetindo a conta para as seis amostras, obtemos, na ordem em que aparecem na tabela,
+\[
+(d_{2,i})_{i=1}^{6}
+=\bigl(\sqrt{101},\,\sqrt{325},\,\sqrt{409},\,\sqrt{7{,}25},\,\sqrt{29},\,\sqrt{241}\bigr).
+\]
 
 \begin{center}\small
 \begin{tabular}{cccccccc}
@@ -91,45 +62,17 @@ Amostra & $x_i^T$ & $d_1$ & Pos. & $d_2$ & Pos. & $d_\infty$ & Pos. \\ \midrule
 \par\smallskip\footnotesize * As amostras 2 e 6 empatam na distância Manhattan.
 \end{center}
 
-\textbf{Justificativa matemática do cálculo vetorizado do código.}
-
+Na implementação, cada linha de \texttt{diff} guarda a diferença entre um imóvel e o ponto de consulta. Se $D_{ij}=X_{ij}-(x_{\mathrm{novo}})_j$, então, na linha $i$, calculamos $|D_{i1}|+|D_{i2}|$, $\sqrt{D_{i1}^2+D_{i2}^2}$ e $\max(|D_{i1}|,|D_{i2}|)$. É por isso que as somas e o máximo no código usam \texttt{axis=1}.
 \begin{verbatim}
 diff = X_data - x_novo
-\end{verbatim}
-
-Sendo \(D_{ij}\) o elemento na posição \(ij\) da matriz diff, \(X_{ij}\) o elemento na posição \(ij\) da matriz X\_data e \(N_{ij}\) o elemento na posição \(ij\) de uma matriz auxiliar com a mesma quantidade de linhas diff, no qual todas as linhas tem o valor \({x_{novo}}^{T}\).
-
-\(D_{ij} = X_{ij} - N_{ij} = X_{ij} - (x_{\mathrm{novo}})_j\)
-
-\begin{verbatim}
 d_l1 = np.sum(np.abs(diff), axis=1)
-\end{verbatim}
-
-Sendo \({L1}_{i}\) o elemento na i-ésima linha do vetor coluna \(L1\).
-
-\({L1}_{i} = \left| {\ D}_{i0}\  \right| + \left| {\ D}_{i1}\  \right| = \left| {\ X}_{i0} - N_{i0}\  \right| + \left| {\ X}_{i1} - N_{i1}\  \right| = d_{L1}\left( X_{i\ }\ ,\ N_{i} \right) = d_{L1}\left( X_{i\ },x_{novo} \right)\)
-
-\begin{verbatim}
 d_l2 = np.sqrt(np.sum(diff ** 2, axis=1))
-\end{verbatim}
-
-Sendo \({L2}_{i}\) o elemento na i-ésima linha do vetor coluna \(L2\).
-
-\(L_{2,i}=\sqrt{D_{i0}^2+D_{i1}^2}=\sqrt{(X_{i0}-N_{i0})^2+(X_{i1}-N_{i1})^2}=d_{L_2}(X_i,x_{\mathrm{novo}})\)
-
-\begin{verbatim}
 d_linf = np.max(np.abs(diff), axis=1)
 \end{verbatim}
 
-Sendo \({L\infty}_{i}\) o elemento na i-ésima linha do vetor coluna \(L\infty\).
+A escala dos atributos aparece na comparação entre as amostras 4 e 5. A amostra 5 está mais perto em área, mas sua idade difere em cinco anos, contra apenas um ano na amostra 4. Nos dados brutos, essa diferença de idade pesa o suficiente para colocar a amostra 4 em primeiro lugar nas três normas.
 
-\({L\infty}_{i} = max\ \left( \ \left| {\ D}_{i0}\  \right|\ ,\ \left| {\ D}_{i1}\  \right|\  \right) = max\ \left( \ \left| {\ X}_{i0} - N_{i0}\  \right|\ ,\ \left| {\ X}_{i1} - N_{i1}\  \right|\  \right) = d_{L\infty}\left( X_{i\ }\ ,\ N_{i} \right) = d_{L\infty}\left( X_{i\ },x_{novo} \right)\)
-
-\subsection*{Parte A (2)} A escala dos atributos afeta o cálculo das distâncias?
-
-Sim. Um atributo com uma magnitude/variância muito maior que os demais domina o cálculo da distância, de forma que ele se torne muito mais importante para o resultado final.
-
-Pode-se observar como as escalas afetam os cálculos das distâncias através da tabela a seguir, que mostra o ranking atualizado utilizando as características padronizadas via \(z\)-score (média nula e desvio-padrão unitário)
+Para comparar área e idade na mesma escala, usamos a média $\bar x_j$ e o desvio padrão amostral $s_j$ dos seis imóveis. Aplicamos a transformação $z_j=(x_j-\bar x_j)/s_j$ também ao novo imóvel. Ao subtrair os dois valores padronizados, a média se cancela e cada diferença fica dividida por $s_j$. A tabela mostra o efeito dessa divisão na ordem dos vizinhos.
 
 \begin{center}\small
 \begin{tabular}{cccccccccc}
@@ -146,27 +89,20 @@ Amostra & $d_1^z$ & Pos. & Pos.$^z$ & $d_2^z$ & Pos. & Pos.$^z$ & $d_\infty^z$ &
 \par\smallskip\footnotesize Pos. indica a ordem nos dados brutos. O índice $z$ indica os dados padronizados.
 \end{center}
 
-\subsection*{Parte B (1)}
+Na distância euclidiana, a amostra 5 passa para a primeira posição, com $0{,}8813$, seguida da amostra 4, com $0{,}9257$. A mesma inversão ocorre na norma do máximo. Já na distância Manhattan, a amostra 4 continua sendo a mais próxima.
 
-Sendo \(d_{a}\) a distância euclidiana entre \(x_{novo}\) e o ponto \(a\)\textbf{:}
+\subsection*{Parte B --- Classificação e previsão com os vizinhos}
 
-\(d_{x4} < d_{x5} < d_{x1} < d_{x6} < d_{x2} < d_{x3}\)
+Para a previsão pedida, usamos a distância euclidiana nos dados brutos. Lendo a primeira tabela da menor distância para a maior, a ordem é $4,5,1,6,2,3$. Com $k=1$, o novo imóvel recebe a classe da amostra 4, isto é, $c_{\mathrm{novo}}=0$. Com $k=3$, as classes dos vizinhos são $0$, $1$ e $0$. A maioria ainda é da classe $0$.
 
-\textbf{Com k = 1:}
+Na regressão, usamos os preços desses mesmos três imóveis. A previsão é
+\[
+\hat y_{\mathrm{novo}}=\frac{y_4+y_5+y_1}{3}
+=\frac{1{,}9+4{,}5+2{,}5}{3}\approx 2{,}97
+\]
+em centenas de milhares de reais.
 
-\(c_{novo} = \ c_{4} = 0\)
-
-\textbf{Com k = 3:}
-
-\(c_{4} = 0\ \ ,\ \ \ \ c_{5} = 1\ \ ,\ \ \ \ c_{1} = 0\ \ \ \  \Rightarrow \ \ \ c_{novo} = 0\)
-
-\(y_{novo} = \frac{y_{4}\  + \ y_{5}\  + y_{1}}{3} = \frac{1,9\  + \ 4,5\  + 2,5}{3} \approx 2,97\)
-
-\subsection*{Parte B (2)}
-
-Com k=1 e sob a hipótese de suavidade, o modelo possui baixo viés e alta variância, resultando em overfitting. Já com k = 6, o algoritmo possui alto viés e baixa variância, resultando em underfitting, afinal o modelo considerará todos os pontos como sendo igualmente importantes, independentemente do posicionamento do ponto desejado.
-
-
+A hipótese de suavidade é que imóveis próximos tendem a apresentar respostas parecidas. Com $k=1$, basta trocar o vizinho mais próximo para que a previsão mude. Isso permite acompanhar variações locais, mas também torna o resultado sensível ao ruído de uma única amostra: o viés tende a ser baixo e a variância, alta. No outro extremo, com $k=6$, todos os imóveis entram em qualquer consulta. A classe prevista passa a ser sempre a majoritária e o preço previsto, sempre a média dos seis. A variância diminui, mas o viés pode aumentar porque o modelo perde as diferenças entre regiões.
 
 \bigskip
 \section*{Questão 2 --- Regressão Linear, Posto e Mínimos Quadrados Clássicos (OLS)}
@@ -223,179 +159,107 @@ abaixo da tolerância de $10^{-10}$.
 
 \bigskip
 \section*{Questão 3 --- Projeção ortogonal e decomposição em valores singulares}
-\subsection*{Parte A (1)}
 
-\(w = \left\lbrack w_{1}\ ,w_{2}\  \right\rbrack^{T}\)
-
-\(\Rightarrow Aw = \left\lbrack {\ w}_{1} + w_{2}\ \ ,\ w_{2}\ \ ,\ \ w_{1}\  \right\rbrack^{T}\)
-
-Dessa forma, o espaço coluna de $A$ (\(col(A)\)) é formado por vetores da forma:
-
-\({col(A)\  = \lbrack a + b\ \ ,\ a\ \ ,\ \ b\ \rbrack}^{T}\ \ \ \ \ com\ \ \ a,b\  \in R\)
-
-Como \(y_{a}\) não tem esse formato: \(y_{a} \notin col(A)\).
-
-\formula{A^T A = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}}
-
-\formula{A^Ty_A = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 5 \\ 5 \end{bmatrix}}
-
-\formula{A^T A \hat{w} = A^T y_A}
-
-\formula{\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} w_1 \\ w_2 \end{bmatrix} = \begin{bmatrix} 5 \\ 5 \end{bmatrix}}
-
-\subsection*{Parte A (2)}
-
-\formula{\begin{cases} 2w_1 + w_2 = 5 \\ w_1 + 2w_2 = 5 \end{cases}}
-
-\(2\ w_{1} + \ w_{2} - \frac{1}{2}\left( w_{1} + 2\ w_{2} \right) = 5 - \frac{5}{2}\)
-
-\(\Rightarrow 2\ w_{1} - \frac{1}{2}w_{1} + \ w_{2} - w_{2} = 5 - \frac{5}{2} \Rightarrow \frac{3}{2}w_{1} = \frac{5}{2} \Rightarrow w_{1} = \frac{5}{3}\)
-
-\(w_{1} + 2\ w_{2} = 5 \Rightarrow \frac{5}{3} + 2\ w_{2} = 5 \Rightarrow 2w_{2} = 5 - \frac{5}{3} = \frac{10}{3} \Rightarrow w_{2} = \frac{5}{3}\)
-
-Logo a projeção ortogonal \(\widehat{y}\) é:
-
-\formula{\hat{\mathbf{y}} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 5/3 \\ 5/3 \end{bmatrix} = \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix}}
-
-Nota-se que \(\widehat{y} \in col(A)\), visto que:
-
-\formula{\hat{\mathbf{y}} = \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix} = \begin{bmatrix} a+b \\ a \\ b \end{bmatrix}  , \ \ \ \ a = \frac{5}{3} \  \ \ e \ \ \ b= \frac{5}{3}}
-
-\subsection*{Parte A (3)}
-
-\formula{\hat{e} = y_a - \hat{y} = \begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix} - \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix} = \begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix}}
-
-\formula{A^T\hat{e} = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix} = \begin{bmatrix} 2/3 + 0 - 2/3 \\ 2/3 - 2/3 + 0 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}}
-
-\formula{y_A = \hat{y} + \hat{e} = \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix} + \begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix}=\begin{bmatrix} 10/3+2/3 \\ 5/3-2/3 \\ 5/3-2/3 \end{bmatrix}=\begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix}}
-
-\subsection*{Parte B (1)}
-
-\formula{S = A^TA = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}}
-
-\formula{S - \lambda  I = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} -  \begin{bmatrix} \lambda  & 0 \\ 0 & \lambda  \end{bmatrix} = \begin{bmatrix} 2 -  \lambda  & 1 \\ 1 & 2 -  \lambda  \end{bmatrix}}
-
-\formula{det(S - \lambda  I ) = (2 -  \lambda )(2 -  \lambda )-1 =\lambda ^2 - 4 \lambda +  3 = 0}
-
-\formula{\implies (\lambda -3)(\lambda -1) = 0}
-
-\formula{\implies \ \lambda _1=1 \ \ \ e \ \ \ \lambda _2=3}
-
-\formula{(S - \lambda I)x = 0}
-
-\formula{\implies \begin{bmatrix} 2 - \lambda_1 & 1 \\ 1 & 2-\lambda_1 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} x_1 + x_2 \\ x_1 + x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}}
-
-\formula{x_1 + x_2 = 0 \implies x_1 = -x_2}
-
-\formula{\implies x = \begin{bmatrix} x_1 \\ -x_1 \end{bmatrix} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}   \implies ||x||_2 = \sqrt{ \left( -1 \right) ^ 2 + 1^2 } = \sqrt{2}}
-
-\formula{\implies q_1 = \frac {x} {||x||_ 2} =  \begin{bmatrix} 1 / \sqrt{2} \\ -1 / \sqrt{2} \end{bmatrix}}
-
-\formula{\implies \begin{bmatrix} 2 - \lambda_2 & 1 \\ 1 & 2-\lambda_2 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} -x_1 + x_2 \\ x_1 - x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}}
-
-\formula{x_1 - x_2 = 0 \implies x_1 = x_2}
-
-\formula{\implies x = \begin{bmatrix} x_1 \\ x_1 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}   \implies ||x||_2 = \sqrt{ 1^ 2 + 1^2 } = \sqrt{2}}
-
-\formula{\implies q_2 = \frac {x} {||x||_ 2} =  \begin{bmatrix} 1 / \sqrt{2} \\ 1 / \sqrt{2} \end{bmatrix}}
-
-\formula{Q = \begin{bmatrix} q_1 & q_2 \end{bmatrix} = \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}}
-
-\formula{Q ^T Q = \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix} \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix} = \begin{bmatrix} 1 / 2+1 / 2 & 0 \\ 0 & 1 / 2+1 / 2 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = I}
-
-\formula{\Lambda = \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix}}
-
-\formula{S = Q \Lambda Q^T = \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}  \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix} \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}}
-
-\formula{\begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}  \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix} \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix} = \begin{bmatrix} 1 / \sqrt{2} & 1 / \sqrt{2} \\ -1 / \sqrt{2} & 1 / \sqrt{2} \end{bmatrix}  \begin{bmatrix} 1 / \sqrt{2} & -1 / \sqrt{2} \\ 3 / \sqrt{2} & 3 / \sqrt{2} \end{bmatrix} =}
-
-\formula{=\begin{bmatrix} 1/ 2 + 3/2 & -1/2+3/2 \\ -1/2 + 3/2 & 1/2+3/2 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}=S}
-
-\subsection*{Parte B (2)}
-
-Pela forma quadrática, sabe-se que S é definida positiva, somente se \(w^{T}Sw > 0\ ,\ \forall\ w \neq 0\).
-
-\formula{w =\begin{bmatrix} w_1 \\ w_2 \end{bmatrix}}
-
-\formula{w^T S w = \begin{bmatrix} w_1 & w_2 \end{bmatrix} \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} w_1 \\ w_2 \end{bmatrix} =\begin{bmatrix} w_1 & w_2 \end{bmatrix} \begin{bmatrix} 2w_1+w_2 \\ w_1+2w_2 \end{bmatrix}=w_1 \left( 2w_1+w_2 \right)+w_2 \left( w_1+2w_2 \right)}
-
-\formula{=w_1 \left( 2w_1+w_2 \right)+w_2 \left( w_1+2w_2 \right)=2w_1^2+2w_1w_2+2w_2^2=(w_1 + w_2)^2 + w_1^2+ w_2^2}
-
-\formula{(w_1 + w_2)^2 \geq 0 \ \ \ w_1^2 \geq 0  \ \ \  w_2^2 \geq 0}
-
-\formula{\implies w^T S w > 0 \ \forall \  w \neq 0}
-
-Pelos sinais dos autovalores:
-
-\formula{\ \lambda _1=1>0 \ \ \ e \ \ \ \lambda _2=3>0 \implies S > 0}
-
-\subsection*{Parte B (3)}
-
-\formula{\kappa (S) = \frac{\lambda_{\max}}{\lambda_{\min}} = \frac{3}{1} = 3}
-
-\subsection*{Parte C (1)}
-
-\formula{\sigma_1 = \sqrt{\lambda_2}=\sqrt{3} \ \ \ \ \ \  \sigma_2 =\sqrt{\lambda_1}= \sqrt{1} = 1 \implies \Sigma =\begin{bmatrix} \sigma_1 & 0 \\ 0 & \sigma_2 \end{bmatrix}= \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \end{bmatrix}}
-
-\formula{v_1 = q_2 = \begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} \ \ \ \ \  v_2 = q_1= \begin{bmatrix} 1/\sqrt{2} \\ -1/\sqrt{2} \end{bmatrix} \implies V = \begin{bmatrix} \mathbf{v}_1 & \mathbf{v}_2 \end{bmatrix} = \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}}
-
-\formula{u_1 = \frac{1}{\sigma_1} A v_1=\frac{1}{\sqrt{3}} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} = \frac{1}{\sqrt{3}} \begin{bmatrix} 2/\sqrt{2} \\ 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} = \begin{bmatrix} 2/\sqrt{6} \\ 1/\sqrt{6} \\ 1/\sqrt{6} \end{bmatrix}}
-
-\formula{u_2 = \frac{1}{\sigma_2} A v_2= \frac{1}{1} \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} \\ -1/\sqrt{2} \end{bmatrix} = \begin{bmatrix} 0 \\ -1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix}}
-
-\formula{\implies U = \begin{bmatrix} u_1 & u_2 \end{bmatrix} = \begin{bmatrix} 2/\sqrt{6} & 0 \\ 1/\sqrt{6} & -1/\sqrt{2} \\ 1/\sqrt{6} & 1/\sqrt{2} \end{bmatrix}}
-
-\formula{\implies A = U\Sigma V^T = \begin{bmatrix} 2/\sqrt{6} & 0 \\ 1/\sqrt{6} & -1/\sqrt{2} \\ 1/\sqrt{6} & 1/\sqrt{2} \end{bmatrix} \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}}
-
-\subsection*{Parte C (2)}
-
-\formula{\sigma_1 u_1 v_1^T = \sqrt{3} \begin{bmatrix} 2/\sqrt{6} \\ 1/\sqrt{6} \\ 1/\sqrt{6} \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \end{bmatrix} = \sqrt{3} \begin{bmatrix} 2/\sqrt{12} & 2/\sqrt{12}  \\ 1/\sqrt{12} & 1/\sqrt{12} \\ 1/\sqrt{12} & 1/\sqrt{12} \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix}}
-
-\formula{\sigma_2 u_2 v_2^T = 1 \begin{bmatrix} 0 \\ -1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix}}
-
-\formula{\sum \sigma_i u_i v_i^T = \begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix} + \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = A}
-
-\subsection*{Parte D (1)}
-
-\formula{\hat{A}^{(1)}=\sigma_1 u_1v_1^T=\sqrt{3} \begin{bmatrix} 2/\sqrt{6} \\ 1/\sqrt{6} \\ 1/\sqrt{6} \end{bmatrix}  \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2}  \end{bmatrix} =\begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix}}
-
-\subsection*{Parte D (2)}
-
-Ao truncar a decomposição no primeiro termo, o Teorema de Eckart-Young-Mirsky garante que \({\widehat{A}}^{\ (1)}\) é a melhor aproximação de posto \(1\) e que o erro exato é igual ao primeiro valor singular descartado (\(\sigma_{2}\)).
-
-Confirmação direta pela matriz de erro residual:
-
-\formula{E = A - \hat{A}^{(1)} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} - \begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix}}
-
-Pela definição de norma espectral \(||E||_{2} = \sigma_{\max}(E) = \sqrt{\lambda_{\max}(E^TE)}\). (Sendo x um autovalor de \(E^{T}E\)).
-
-\formula{E^T E = \begin{bmatrix} 0 & -1/2 & 1/2 \\ 0 & 1/2 & -1/2 \end{bmatrix} \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix} = \begin{bmatrix} 1/2 & -1/2 \\ -1/2 & 1/2 \end{bmatrix}}
-
-\formula{det \left( E^TE - x I \right ) = \det\begin{bmatrix} 1/2 - x & -1/2 \\ -1/2 & 1/2 - x \end{bmatrix}= \left( 1/2 - x \right)^ 2 -  1/4}
-
-\formula{\implies \left( 1/2 - x \right)^ 2 -  1/4 = 1/4 -x+x^2-1/4=x^2-x=x(x-1)=0 \implies x_1 = 1 \ \ \ x_2=0}
-
-Logo, \(\lambda_{\max}(E^{T}E) = 1\). Ou seja:
-
-\formula{\|A - \hat{A}^{(1)}\|_2 = \|E\|_2 = \sqrt{x_{\max}(E^TE)} = \sqrt{1} = 1 = \sigma_2}
-
-\subsection*{Parte D (3)}
-
-\formula{P=V \Sigma V^T= \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix} \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}}
-
-\formula{=\begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}\begin{bmatrix} \sqrt{3}/\sqrt{2} &  \sqrt{3}/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}=\begin{bmatrix} \frac{\sqrt{3} + 1}{2} & \frac{\sqrt{3} - 1}{2} \\ \frac{\sqrt{3} - 1}{2} & \frac{\sqrt{3} + 1}{2} \end{bmatrix}}
-
-\formula{O = U V^T = \begin{bmatrix} 2/\sqrt{6} & 0 \\ 1/\sqrt{6} & -1/\sqrt{2} \\ 1/\sqrt{6} & 1/\sqrt{2} \end{bmatrix} \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \\ 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix} =\begin{bmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{3}} \\ \frac{1 - \sqrt{3}}{2\sqrt{3}} & \frac{1 + \sqrt{3}}{2\sqrt{3}} \\ \frac{1 + \sqrt{3}}{2\sqrt{3}} & \frac{1 - \sqrt{3}}{2\sqrt{3}} \end{bmatrix}}
-
-\formula{OP = \begin{bmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{3}} \\ \frac{1 - \sqrt{3}}{2\sqrt{3}} & \frac{1 + \sqrt{3}}{2\sqrt{3}} \\ \frac{1 + \sqrt{3}}{2\sqrt{3}} & \frac{1 - \sqrt{3}}{2\sqrt{3}} \end{bmatrix} \begin{bmatrix} \frac{\sqrt{3} + 1}{2} & \frac{\sqrt{3} - 1}{2} \\ \frac{\sqrt{3} - 1}{2} & \frac{\sqrt{3} + 1}{2} \end{bmatrix}}
-
-\formula{= \begin{bmatrix} \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} + 1}{2} \right) + \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} - 1}{2} \right) & \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} - 1}{2} \right) + \frac{1}{\sqrt{3}} \left( \frac{\sqrt{3} + 1}{2} \right) \\ \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) + \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) & \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) + \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) \\ \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) + \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) & \left(\frac{1 + \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} - 1}{2}\right) + \left(\frac{1 - \sqrt{3}}{2\sqrt{3}}\right) \left(\frac{\sqrt{3} + 1}{2}\right) \end{bmatrix}}
-
-\formula{= \begin{bmatrix} \frac{2\sqrt{3}}{2\sqrt{3}} & \frac{2\sqrt{3}}{2\sqrt{3}} \\ \frac{-2 + 2}{4\sqrt{3}} & \frac{4\sqrt{3}}{4\sqrt{3}} \\ \frac{4\sqrt{3}}{4\sqrt{3}} & \frac{2 - 2}{4\sqrt{3}} \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = A}
-
-Explicação do significado físico-geométrico das componentes OP:
-
-A matriz \(O\) é uma transformação linear de rotação e reflexão que não altera a estrutura rígida de uma forma. Já a matriz \(P\) deforma uma forma ao longo dos sentidos dos vetores \(v_{1}\) e \(v_{2}\). Usando uma analogia com um número complexo: \(z = re^{i\theta}\), \(O\) é o equivalente ao \(e^{i\theta}\) e \(P\) o equivalente ao \(r\).
+\subsection*{Parte A --- Projeção de $y_A$ no espaço-coluna}
+
+Neste sistema, cada escolha de $w=(w_1,w_2)^T$ produz um vetor da forma
+\[
+A w=
+\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}
+\begin{bmatrix}w_1\\w_2\end{bmatrix}
+=\begin{bmatrix}w_1+w_2\\w_2\\w_1\end{bmatrix}.
+\]
+Portanto, no plano $\operatorname{Col}(A)$, a primeira coordenada é sempre a soma das outras duas. O alvo $y_A=(4,1,1)^T$ fica fora desse plano, já que $4\ne 1+1$. Buscamos então o ponto do plano mais próximo de $y_A$.
+
+As equações normais são $A^TA\hat w=A^Ty_A$. Os produtos das colunas de $A$ entre si e com o alvo dão
+\[
+A^TA=\begin{bmatrix}2&1\\1&2\end{bmatrix},\qquad
+A^Ty_A=\begin{bmatrix}5\\5\end{bmatrix}.
+\]
+O sistema fica $2w_1+w_2=5$ e $w_1+2w_2=5$. Subtraindo metade da segunda equação da primeira, obtemos $\tfrac32 w_1=\tfrac52$. Assim, $w_1=5/3$ e, por substituição, $w_2=5/3$. A projeção e o resíduo são
+\[
+\hat y=A\hat w=(10/3,\,5/3,\,5/3)^T,\qquad
+\hat e=y_A-\hat y=(2/3,\,-2/3,\,-2/3)^T.
+\]
+Em $\hat y$, as duas últimas coordenadas somam $10/3$, como exige o plano. Além disso, $A^T\hat e=(2/3-2/3,\,2/3-2/3)^T=(0,0)^T$. Isso confirma que $y_A=\hat y+\hat e$ se decompõe em um vetor do plano e outro perpendicular a ele. Qualquer deslocamento de $\hat y$ dentro do plano acrescenta ao erro uma componente perpendicular a $\hat e$ e, por Pitágoras, aumenta a distância ao alvo.
+
+\subsection*{Parte B --- Autovalores e condicionamento}
+
+Para entender como $A$ atua nas diferentes direções, começamos pela matriz simétrica $S=A^TA$. Seus autovalores satisfazem
+\[
+\det(S-\lambda I)=(2-\lambda)^2-1
+=\lambda^2-4\lambda+3=(\lambda-1)(\lambda-3)=0.
+\]
+Para $\lambda_1=1$, o sistema $(S-I)x=0$ se reduz a $x_1+x_2=0$. Podemos tomar $(1,-1)^T$ como autovetor. Para $\lambda_2=3$, a relação passa a ser $x_1=x_2$, de modo que podemos tomar $(1,1)^T$. Ambos têm norma $\sqrt{2}$. Depois de normalizá-los, temos
+\[
+Q=[q_1\ q_2]=\frac{1}{\sqrt{2}}\begin{bmatrix}1&1\\-1&1\end{bmatrix},
+\qquad
+\Lambda=\begin{bmatrix}1&0\\0&3\end{bmatrix}.
+\]
+As colunas são ortogonais entre si e têm norma um, logo $Q^TQ=I$. Para conferir a decomposição, basta somar as contribuições das duas direções:
+\[
+Q\Lambda Q^T=q_1q_1^T+3q_2q_2^T
+=\frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix}
++\frac32\begin{bmatrix}1&1\\1&1\end{bmatrix}
+=\begin{bmatrix}2&1\\1&2\end{bmatrix}=S.
+\]
+
+Os dois autovalores são positivos. A mesma propriedade aparece diretamente na forma quadrática, pois
+\[
+w^TSw=2w_1^2+2w_1w_2+2w_2^2
+=(w_1+w_2)^2+w_1^2+w_2^2>0\qquad(w\ne0).
+\]
+Assim, $S$ é definida positiva. Na norma espectral, seu número de condição é $\kappa_2(S)=\lambda_{\max}/\lambda_{\min}=3$. Isso significa que, na direção de $q_2$, $S$ multiplica comprimentos por um fator três vezes maior que na direção de $q_1$.
+
+\subsection*{Parte C --- Decomposição em valores singulares}
+
+Os valores singulares de $A$ são as raízes dos autovalores de $A^TA$. Como a SVD os ordena do maior para o menor, $\sigma_1=\sqrt{3}$ corresponde a $v_1=q_2$, e $\sigma_2=1$ corresponde a $v_2=q_1$. Para obter a direção de saída associada a cada $v_i$, calculamos $Av_i$ e dividimos por $\sigma_i$:
+\[
+u_1=\frac{Av_1}{\sqrt{3}}=\frac{1}{\sqrt{6}}(2,1,1)^T,\qquad
+u_2=\frac{Av_2}{1}=\frac{1}{\sqrt{2}}(0,-1,1)^T.
+\]
+Reunindo esses vetores nas colunas de $U$ e $V$, a SVD reduzida $A=U\Sigma V^T$ fica determinada por
+\[
+U=\begin{bmatrix}
+2/\sqrt{6}&0\\1/\sqrt{6}&-1/\sqrt{2}\\1/\sqrt{6}&1/\sqrt{2}
+\end{bmatrix},\qquad
+\Sigma=\begin{bmatrix}\sqrt{3}&0\\0&1\end{bmatrix},\qquad
+V=\frac{1}{\sqrt{2}}\begin{bmatrix}1&1\\1&-1\end{bmatrix}.
+\]
+Podemos conferir a reconstrução separando os dois termos de posto um. O primeiro tem as duas colunas iguais. O segundo corrige a diferença entre elas nas duas últimas linhas:
+\[
+A=\underbrace{\begin{bmatrix}1&1\\1/2&1/2\\1/2&1/2\end{bmatrix}}_{\sigma_1 u_1v_1^T}
++\underbrace{\begin{bmatrix}0&0\\-1/2&1/2\\1/2&-1/2\end{bmatrix}}_{\sigma_2 u_2v_2^T}
+=\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}.
+\]
+
+\subsection*{Parte D --- Aproximação de posto um e decomposição polar}
+
+Pelo teorema de Eckart--Young--Mirsky, obtemos uma melhor aproximação de posto um mantendo o termo associado a $\sigma_1$. Portanto, $\hat A^{(1)}=\sigma_1u_1v_1^T$ é a primeira matriz da soma acima, e o erro $E=A-\hat A^{(1)}$ é a segunda. O teorema dá $\|E\|_2=\sigma_2=1$. Para conferir esse valor diretamente, calculamos
+\[
+E^TE=\begin{bmatrix}1/2&-1/2\\-1/2&1/2\end{bmatrix},
+\qquad
+\det(E^TE-xI)=(1/2-x)^2-1/4=x(x-1).
+\]
+O maior autovalor de $E^TE$ é $1$, logo $\|E\|_2=\sqrt{1}=1$, como previsto.
+
+Na decomposição polar $A=OP$, podemos usar a mesma SVD para separar o alongamento da mudança de orientação. A matriz $P=V\Sigma V^T$ atua ainda no plano de entrada. Ela multiplica a componente na direção de $v_1$ por $\sqrt{3}$ e mantém a componente na direção de $v_2$. Fazendo o produto, obtemos
+\[
+P=\frac12\begin{bmatrix}\sqrt{3}+1&\sqrt{3}-1\\
+                           \sqrt{3}-1&\sqrt{3}+1\end{bmatrix}.
+\]
+Como $P$ é simétrica e tem autovalores $\sqrt{3}$ e $1$, ela é definida positiva. A outra matriz, $O=UV^T$, leva cada $v_i$ ao respectivo $u_i$ no espaço-coluna de $A$:
+\[
+O=\frac{1}{2\sqrt{3}}\begin{bmatrix}
+2&2\\1-\sqrt{3}&1+\sqrt{3}\\1+\sqrt{3}&1-\sqrt{3}
+\end{bmatrix}.
+\]
+As colunas de $U$ são ortonormais, portanto $O^TO=VU^TUV^T=I$. Isso mostra que $O$ preserva comprimentos ao levar vetores de $\mathbb R^2$ para o plano em $\mathbb R^3$. Por fim,
+\[
+OP=UV^T V\Sigma V^T=U\Sigma V^T
+=\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}.
+\]
+A ordem dos fatores descreve a transformação: primeiro $P$ alonga o vetor nas direções principais e depois $O$ o orienta no plano de saída, preservando o comprimento que ele adquiriu.
 
 \bigskip
 \section*{Questão 4 --- Gradiente, Hessiana e regularização Ridge}
